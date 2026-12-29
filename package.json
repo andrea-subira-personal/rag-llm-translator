@@ -1,0 +1,41 @@
+{
+  "name": "as-tra",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "bff",
+    "frontend"
+  ],
+  "scripts": {
+    "setup": "npm run setup -w bff",
+    "start": "concurrently -k -n api,bff \"npm:start:api\" \"npm:start:bff\"",
+    "start:api": "uv run --env-file .env uvicorn backend.app:app --port 8000",
+    "start:bff": "npm start -w bff",
+    "dev": "concurrently -k -n api,bff,ui \"npm:start:api\" \"npm run dev -w bff\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w frontend",
+    "types": "uv run python -m backend.export_openapi && npm run types -w bff",
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "eslint .",
+    "format": "prettier --write bff frontend \"*.{js,json}\"",
+    "format:check": "prettier --check bff frontend \"*.{js,json}\"",
+    "test": "npm test --workspaces"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
+  }
+}

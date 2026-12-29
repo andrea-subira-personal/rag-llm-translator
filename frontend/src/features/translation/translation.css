@@ -1,0 +1,20 @@
+.reading {
+  padding: 24px;
+  display: grid;
+  gap: 14px;
+}
+.reading > div {
+  max-width: 75ch;
+}
+.warning,
+.note {
+  font-size: 0.9rem;
+  margin-top: 4px;
+}
+.warning {
+  color: var(--warning);
+  font-weight: 600;
+}
+.note {
+  color: var(--muted);
+}

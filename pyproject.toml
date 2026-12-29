@@ -1,0 +1,54 @@
+[project]
+name = "as-tra"
+version = "0.1.0"
+description = "Local Japanese to Spanish translation of technical documents with RAG"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.170.3",
+    "janome>=0.6.0",
+    "langchain-core>=1.9.5",
+    "langchain-ollama>=1.2.0",
+    "numpy>=2.4.6",
+    "openpyxl>=3.1.5",
+    "pypdf>=7.4.2",
+    "python-docx>=1.2.0",
+    "python-multipart>=0.0.37",
+    "uvicorn>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "import-linter>=2.18",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = [
+    "E501",  # the formatter wraps the code; only the prompts have long lines
+    "SIM905",  # long word lists are easier to read as text
+]
+
+[tool.importlinter]
+root_package = "backend"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Each layer only imports the ones below"
+type = "layers"
+containers = ["backend"]
+layers = ["export_openapi", "app", "api", "services", "repositories", "core"]
+exhaustive = true  # a new module has to be placed in a layer
+
+[[tool.importlinter.contracts]]
+name = "Only the API layer knows about HTTP"
+type = "forbidden"
+source_modules = ["backend.services", "backend.repositories", "backend.core"]
+forbidden_modules = ["fastapi", "starlette"]

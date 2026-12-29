@@ -1,0 +1,1099 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AS-TRA",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/documents": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "List Documents",
+        "operationId": "list_documents_documents_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Documents Documents Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Upload Document",
+        "operationId": "upload_document_documents_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_document_documents_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Read Document",
+        "operationId": "read_document_documents__document_id__get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/UnfinishedDocument"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ReviewDocument"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FinishedDocument"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "status",
+                    "mapping": {
+                      "queued": "#/components/schemas/UnfinishedDocument",
+                      "running": "#/components/schemas/UnfinishedDocument",
+                      "error": "#/components/schemas/UnfinishedDocument",
+                      "review": "#/components/schemas/ReviewDocument",
+                      "done": "#/components/schemas/FinishedDocument"
+                    }
+                  },
+                  "title": "Response Read Document Documents  Document Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Delete Document",
+        "operationId": "delete_document_documents__document_id__delete",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}/terms": {
+      "put": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Review Terms",
+        "operationId": "review_terms_documents__document_id__terms_put",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermReview"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}/resume": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Resume Document",
+        "operationId": "resume_document_documents__document_id__resume_post",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}/report": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Quality Report",
+        "operationId": "quality_report_documents__document_id__report_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualityReport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}/files/{kind}": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Download",
+        "operationId": "download_documents__document_id__files__kind__get",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}/print": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Print Document",
+        "operationId": "print_document_documents__document_id__print_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_upload_document_documents_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          },
+          "review_terms": {
+            "type": "boolean",
+            "title": "Review Terms",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_document_documents_post"
+      },
+      "Consistency": {
+        "properties": {
+          "analysed": {
+            "type": "integer",
+            "title": "Analysed"
+          },
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/TermUsage"
+            },
+            "type": "array",
+            "title": "Terms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "analysed",
+          "terms"
+        ],
+        "title": "Consistency"
+      },
+      "DocumentSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "",
+              "preparing",
+              "glossary",
+              "translation",
+              "quality"
+            ],
+            "title": "Stage"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "review",
+              "done",
+              "error"
+            ],
+            "title": "Status"
+          },
+          "can_resume": {
+            "type": "boolean",
+            "title": "Can Resume"
+          },
+          "words": {
+            "type": "integer",
+            "title": "Words"
+          },
+          "segments": {
+            "type": "integer",
+            "title": "Segments"
+          },
+          "flagged": {
+            "type": "integer",
+            "title": "Flagged"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "filename",
+          "created_at",
+          "stage",
+          "done",
+          "total",
+          "error",
+          "status",
+          "can_resume",
+          "words",
+          "segments",
+          "flagged"
+        ],
+        "title": "DocumentSummary",
+        "description": "The contents are replaced by their totals: it is requested every second."
+      },
+      "FinishedDocument": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "",
+              "preparing",
+              "glossary",
+              "translation",
+              "quality"
+            ],
+            "title": "Stage"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error"
+          },
+          "status": {
+            "type": "string",
+            "const": "done",
+            "title": "Status"
+          },
+          "glossary": {
+            "items": {
+              "$ref": "#/components/schemas/VocabularyEntry"
+            },
+            "type": "array",
+            "title": "Glossary"
+          },
+          "translations": {
+            "items": {
+              "$ref": "#/components/schemas/Translation"
+            },
+            "type": "array",
+            "title": "Translations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "filename",
+          "created_at",
+          "stage",
+          "done",
+          "total",
+          "error",
+          "status",
+          "glossary",
+          "translations"
+        ],
+        "title": "FinishedDocument"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "QualityReport": {
+        "properties": {
+          "segments": {
+            "type": "integer",
+            "title": "Segments"
+          },
+          "terms": {
+            "items": {
+              "$ref": "#/components/schemas/TermResult"
+            },
+            "type": "array",
+            "title": "Terms"
+          },
+          "to_review": {
+            "items": {
+              "$ref": "#/components/schemas/SegmentToReview"
+            },
+            "type": "array",
+            "title": "To Review"
+          },
+          "consistency": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Consistency"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "segments",
+          "terms",
+          "to_review",
+          "consistency"
+        ],
+        "title": "QualityReport"
+      },
+      "ReviewDocument": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "",
+              "preparing",
+              "glossary",
+              "translation",
+              "quality"
+            ],
+            "title": "Stage"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error"
+          },
+          "status": {
+            "type": "string",
+            "const": "review",
+            "title": "Status"
+          },
+          "glossary": {
+            "items": {
+              "$ref": "#/components/schemas/VocabularyEntry"
+            },
+            "type": "array",
+            "title": "Glossary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "filename",
+          "created_at",
+          "stage",
+          "done",
+          "total",
+          "error",
+          "status",
+          "glossary"
+        ],
+        "title": "ReviewDocument"
+      },
+      "Segment": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "location": {
+            "type": "string",
+            "title": "Location"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "location"
+        ],
+        "title": "Segment"
+      },
+      "SegmentToReview": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Level"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "level",
+          "reasons"
+        ],
+        "title": "SegmentToReview"
+      },
+      "TermResult": {
+        "properties": {
+          "term": {
+            "type": "string",
+            "title": "Term"
+          },
+          "meaning": {
+            "type": "string",
+            "title": "Meaning"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "texto",
+              "general"
+            ],
+            "title": "Origin"
+          },
+          "found": {
+            "type": "integer",
+            "title": "Found"
+          },
+          "respected": {
+            "type": "integer",
+            "title": "Respected"
+          },
+          "failed": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Failed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "term",
+          "meaning",
+          "origin",
+          "found",
+          "respected",
+          "failed"
+        ],
+        "title": "TermResult"
+      },
+      "TermReview": {
+        "properties": {
+          "terms": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Terms"
+          },
+          "start": {
+            "type": "boolean",
+            "title": "Start"
+          }
+        },
+        "type": "object",
+        "required": [
+          "terms",
+          "start"
+        ],
+        "title": "TermReview"
+      },
+      "TermUsage": {
+        "properties": {
+          "term": {
+            "type": "string",
+            "title": "Term"
+          },
+          "variants": {
+            "items": {
+              "$ref": "#/components/schemas/Variant"
+            },
+            "type": "array",
+            "title": "Variants"
+          }
+        },
+        "type": "object",
+        "required": [
+          "term",
+          "variants"
+        ],
+        "title": "TermUsage"
+      },
+      "Translation": {
+        "properties": {
+          "segment": {
+            "$ref": "#/components/schemas/Segment"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "modelo",
+              "memoria",
+              "sin traducir"
+            ],
+            "title": "Origin",
+            "default": "modelo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "segment",
+          "text",
+          "notes",
+          "warnings",
+          "origin"
+        ],
+        "title": "Translation"
+      },
+      "UnfinishedDocument": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "",
+              "preparing",
+              "glossary",
+              "translation",
+              "quality"
+            ],
+            "title": "Stage"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "error"
+            ],
+            "title": "Status"
+          },
+          "can_resume": {
+            "type": "boolean",
+            "title": "Can Resume"
+          },
+          "words": {
+            "type": "integer",
+            "title": "Words"
+          },
+          "segments": {
+            "type": "integer",
+            "title": "Segments"
+          },
+          "flagged": {
+            "type": "integer",
+            "title": "Flagged"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "filename",
+          "created_at",
+          "stage",
+          "done",
+          "total",
+          "error",
+          "status",
+          "can_resume",
+          "words",
+          "segments",
+          "flagged"
+        ],
+        "title": "UnfinishedDocument"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Variant": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "segments": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Segments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "segments"
+        ],
+        "title": "Variant",
+        "description": "One way of translating a term, and the segments where it was found."
+      },
+      "VocabularyEntry": {
+        "properties": {
+          "term": {
+            "type": "string",
+            "title": "Term"
+          },
+          "reading": {
+            "type": "string",
+            "title": "Reading"
+          },
+          "meaning": {
+            "type": "string",
+            "title": "Meaning"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "locations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Locations"
+          },
+          "is_noun": {
+            "type": "boolean",
+            "title": "Is Noun",
+            "default": false
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "modelo",
+              "general",
+              "usuario"
+            ],
+            "title": "Origin",
+            "default": "modelo"
+          },
+          "fixed": {
+            "type": "boolean",
+            "title": "Fixed",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "term",
+          "reading",
+          "meaning",
+          "count",
+          "locations",
+          "is_noun",
+          "origin",
+          "fixed"
+        ],
+        "title": "VocabularyEntry"
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+.drop {
+  display: grid;
+  gap: 6px;
+  place-items: center;
+  text-align: center;
+  padding: 44px 20px;
+  cursor: pointer;
+  background: var(--surface);
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+}
+.drop:hover,
+.drop.over,
+.drop:focus-within {
+  border-color: var(--accent);
+}
+.drop input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.option {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+  cursor: pointer;
+}
+.drop span {
+  color: var(--muted);
+}

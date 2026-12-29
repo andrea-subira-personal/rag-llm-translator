@@ -1,0 +1,61 @@
+# Node: dependencies, builds and caches, in any folder
+node_modules/
+dist/
+.vite/
+.vitest/
+.npm/
+.eslintcache
+*.tsbuildinfo
+npm-debug.log*
+
+# Python: environment, builds and caches
+.venv/
+venv/
+__pycache__/
+*.py[oc]
+*.egg-info/
+build/
+wheels/
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.import_linter_cache/
+
+# Test coverage
+coverage/
+htmlcov/
+.coverage
+.coverage.*
+
+# Secrets: .env.example is the template
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Work documents and everything generated from them: confidential
+data/*
+!data/glossary/
+
+# Logs and temporary files
+*.log
+*.tmp
+~$*
+
+# Editors: only the shared settings of VS Code
+.idea/
+.vscode/*
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Local tool settings
+.claude/
+
+# Operating system
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Personal exercises
+practice.py

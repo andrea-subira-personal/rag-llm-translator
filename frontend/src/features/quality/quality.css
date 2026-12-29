@@ -1,0 +1,34 @@
+.quality section {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+.quality section > button {
+  justify-self: start;
+}
+.quality td:first-child {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.quality summary {
+  padding: 6px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.findings {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.findings li {
+  display: grid;
+  gap: 4px;
+  padding: 14px 18px;
+}
+.findings li + li {
+  border-top: 1px solid var(--line);
+}
+.reason {
+  color: var(--warning);
+  font-weight: 600;
+}
