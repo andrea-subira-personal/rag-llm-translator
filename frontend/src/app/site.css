@@ -17,7 +17,7 @@ main {
   background: var(--brand);
 }
 .site-header {
-  --closing: 3s;
+  --closing: 2s;
   position: relative;
 }
 .site-bar {
