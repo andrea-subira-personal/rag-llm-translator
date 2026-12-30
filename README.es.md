@@ -26,6 +26,40 @@ comprobaciones no detectan todos los errores de significado.
 
 **Tecnología:** Python, FastAPI, LangChain, Ollama, TypeScript, Hono y React.
 
+## Por qué está planteado así
+
+### La necesidad
+
+AS-TRA está pensado para **agencias de traducción, empresas y/o autónomos que traducen documentación
+técnica** de forma habitual.
+
+El prototipo nace de un caso real. Su autora ha trabajado profesionalmente como traductora técnica de
+japonés a español, con textos de alta complejidad, y se encontró con este problema: la traducción
+automática podía agilizar el trabajo, pero **los documentos eran confidenciales y no debían enviarse a
+un servicio externo**, que es lo que ocurre al pegarlos en un traductor web o en un chat de IA.
+
+De ahí salen los requisitos:
+
+- **Confidencialidad.** Ningún documento sale del equipo.
+- **Coste.** Se puede usar a diario sin pagar por cada página.
+- **Terminología.** Cada cliente y cada documento tienen sus términos, y hay que respetarlos de
+  principio a fin.
+- **Confianza.** Un error en una cifra o en un límite de seguridad puede ser grave, y una traducción
+  fluida lo disimula. La herramienta señala qué revisar primero; la última palabra es de quien traduce.
+
+### De la necesidad a la solución técnica
+
+| Problema | Decisión | Qué implica |
+|---|---|---|
+| Los documentos no pueden salir del equipo | Modelos locales con Ollama | Ningún texto se envía a un servicio externo |
+| Coste por uso | Modelos abiertos, sin API de pago | Traducir más páginas no genera una factura |
+| Tiene que funcionar en un equipo corriente | Modelo cuantizado a 4 bits, contexto limitado y vectores calculados al principio | Cabe en una gráfica de 8 GB sin alternar los dos modelos en cada frase |
+| Cada documento tiene su terminología | RAG y términos fijados, en lugar de *fine-tuning* | Un término se corrige al momento, sin entrenar nada |
+| Un error puede pasar desapercibido | Comprobaciones con código e informe de calidad | La persona sabe por dónde empezar a revisar |
+
+**A cambio:** un modelo mayor en la nube probablemente traduciría mejor. AS-TRA prioriza la privacidad y
+el coste, y lo compensa con comprobaciones y revisión humana.
+
 ## Preparación
 
 Necesitas [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24 y

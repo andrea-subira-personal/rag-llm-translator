@@ -27,6 +27,40 @@ checks do not detect every error of meaning.
 
 **Technology:** Python, FastAPI, LangChain, Ollama, TypeScript, Hono and React.
 
+## Why it is designed this way
+
+### The need
+
+AS-TRA is meant for **translation agencies, companies and freelancers who regularly translate technical
+documentation**.
+
+The prototype comes from a real case. Its author has worked professionally as a technical translator from
+Japanese to Spanish, with highly complex texts, and ran into this problem: machine translation could speed
+up the work, but **the documents were confidential and should not be sent to an external service**, which
+is what happens when they are pasted into a web translator or an AI chat.
+
+The requirements follow from there:
+
+- **Confidentiality.** No document leaves the computer.
+- **Cost.** It can be used every day without paying for each page.
+- **Terminology.** Each client and each document has its own terms, and they must be respected from
+  beginning to end.
+- **Trust.** A mistake in a figure or a safety limit can be serious, and a fluent translation hides it. The
+  tool points out what to review first; the translator has the last word.
+
+### From the need to the technical solution
+
+| Problem | Decision | What it means |
+|---|---|---|
+| Documents cannot leave the computer | Local models with Ollama | No text is sent to an external service |
+| Cost per use | Open models, without a paid API | Translating more pages does not generate a bill |
+| It has to work on ordinary hardware | Model quantized to 4 bits, limited context and embeddings computed at the beginning | It fits in an 8 GB graphics card without alternating the two models for every sentence |
+| Each document has its own terminology | RAG and fixed terms instead of fine-tuning | A term is corrected at once, without training anything |
+| A mistake may go unnoticed | Checks in code and a quality report | The reviewer knows where to start |
+
+**The trade-off:** a larger model in the cloud would probably translate better. AS-TRA gives priority to
+privacy and cost, and makes up for it with checks and human review.
+
 ## Setup
 
 You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24 and
