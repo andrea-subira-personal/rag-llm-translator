@@ -52,3 +52,7 @@ name = "Only the API layer knows about HTTP"
 type = "forbidden"
 source_modules = ["backend.services", "backend.repositories", "backend.core"]
 forbidden_modules = ["fastapi", "starlette"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]  # so that `uv run pytest` finds the backend package
+testpaths = ["tests"]
