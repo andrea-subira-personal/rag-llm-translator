@@ -14,6 +14,13 @@
   background: var(--background);
   line-height: 1.55;
 }
+/* These rules are needed here: the build only adapts light-dark() to a color-scheme set in CSS */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
 * {
   box-sizing: border-box;
 }
@@ -56,7 +63,14 @@ a {
   color: var(--accent);
 }
 header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
   margin-bottom: 28px;
+}
+header button {
+  flex: none;
 }
 header p,
 .muted,

@@ -4,6 +4,7 @@ import GlossaryView from "../features/glossary/GlossaryView";
 import TermReview from "../features/glossary/TermReview";
 import MemoryView from "../features/memory/MemoryView";
 import QualityView from "../features/quality/QualityView";
+import OriginalView from "../features/translation/OriginalView";
 import TranslationActions from "../features/translation/TranslationActions";
 import TranslationView from "../features/translation/TranslationView";
 import { getDocument, isActive } from "../services/documentService";
@@ -17,6 +18,7 @@ import "./DocumentPage.css";
 
 const TABS: { section: Section; label: string }[] = [
   { section: "traduccion", label: "Traducción" },
+  { section: "original", label: "Texto original" },
   { section: "glosario", label: "Glosario" },
   { section: "memoria", label: "Memoria de traducción" },
   { section: "calidad", label: "Calidad" },
@@ -102,6 +104,8 @@ function SectionView({
   switch (section) {
     case "traduccion":
       return <TranslationView translations={document.translations} />;
+    case "original":
+      return <OriginalView translations={document.translations} />;
     case "glosario":
       return <GlossaryView glossary={document.glossary} />;
     case "memoria":

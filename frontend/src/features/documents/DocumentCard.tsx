@@ -15,7 +15,7 @@ function formatDate(date: string): string {
 }
 
 export default function DocumentCard({ document, onChanged }: Props) {
-  const { id, status, segments, words, flagged } = document;
+  const { id, status, segments, flagged } = document;
 
   return (
     <li className="card">
@@ -38,22 +38,6 @@ export default function DocumentCard({ document, onChanged }: Props) {
           <a className="button" href={documentHref(id)}>
             Revisar términos
           </a>
-        )}
-        {status === "done" && (
-          <>
-            <a className="button" href={documentHref(id)}>
-              Traducción
-            </a>
-            <a className="button secondary" href={documentHref(id, "glosario")}>
-              Glosario ({words})
-            </a>
-            <a className="button secondary" href={documentHref(id, "memoria")}>
-              Memoria ({segments})
-            </a>
-            <a className="button secondary" href={documentHref(id, "calidad")}>
-              Calidad
-            </a>
-          </>
         )}
         <DeleteButton document={document} onDeleted={onChanged} />
       </div>

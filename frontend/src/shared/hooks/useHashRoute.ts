@@ -1,8 +1,14 @@
 import { useEffect, useState } from "react";
 
-export type Section = "traduccion" | "glosario" | "memoria" | "calidad";
+export type Section = "traduccion" | "original" | "glosario" | "memoria" | "calidad";
 
-const SECTIONS: string[] = ["traduccion", "glosario", "memoria", "calidad"] satisfies Section[];
+const SECTIONS: string[] = [
+  "traduccion",
+  "original",
+  "glosario",
+  "memoria",
+  "calidad",
+] satisfies Section[];
 
 interface DocumentRoute {
   id: string;

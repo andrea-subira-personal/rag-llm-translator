@@ -53,8 +53,10 @@ Abre <http://localhost:3000> y sube un documento en japonés; si está en otro i
 avisa. Cada texto tiene su propio espacio:
 
 - **Traducción:** se puede descargar en Word, descargar en Excel para revisarla o imprimir.
+- **Texto original:** el texto en japonés, sin nada más.
 - **Glosario:** el vocabulario del texto con su lectura, su significado y dónde aparece.
-- **Memoria de traducción:** el original y la traducción, fragmento a fragmento.
+- **Memoria de traducción:** el original y la traducción, fragmento a fragmento. Como el glosario, se
+  muestra en páginas de 10, 20 o 50 entradas.
 - **Calidad:** por dónde empezar a revisar: fragmentos con avisos, términos sin respetar y términos
   que parecen traducidos de varias formas. No garantiza que el resto sea correcto.
 

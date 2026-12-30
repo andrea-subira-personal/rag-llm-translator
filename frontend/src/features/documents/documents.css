@@ -5,8 +5,30 @@
   display: grid;
   gap: 14px;
 }
+/* Two columns: the title on the left and the buttons on the right, in the same row */
 .card {
   display: grid;
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 20px;
   padding: 18px;
+}
+/* Progress, errors and messages go below and take the whole width */
+.card > * {
+  grid-column: 1 / -1;
+}
+.card > :first-child {
+  grid-column: 1;
+}
+.card > .actions {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+@media (max-width: 700px) {
+  .card > :first-child,
+  .card > .actions {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
 }
