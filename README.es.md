@@ -5,7 +5,9 @@
 **Traductor local de japonés a español** para documentos técnicos y laborales. Usa un modelo de
 lenguaje que funciona en tu propio equipo: ningún documento sale de él.
 
-![Un manual traducido en la aplicación](docs/images/translation.jpg)
+![Recorrido: subir un manual japonés, fijar sus términos, traducirlo y ver el informe de calidad](docs/images/demo.gif)
+
+*Ejecución real con un manual generado con IA. Las esperas van a 8×.*
 
 ## Qué resuelve
 

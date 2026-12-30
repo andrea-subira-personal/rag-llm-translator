@@ -5,7 +5,9 @@
 **A local Japanese → Spanish translator** for technical and work documents. It uses a language model
 that runs on your own computer: no document ever leaves it.
 
-![A manual translated in the application](docs/images/translation.jpg)
+![Walkthrough: upload a Japanese manual, fix its terms, translate it and review the quality report](docs/images/demo.gif)
+
+*Real run with an AI-generated manual. The waiting times are sped up 8×.*
 
 ## What it solves
 
