@@ -1,4 +1,5 @@
 import type { QualityViewData } from "@as-tra/bff/contract";
+import { useTexts } from "../../i18n/language";
 
 interface Props {
   consistency: NonNullable<QualityViewData["consistency"]>;
@@ -6,30 +7,28 @@ interface Props {
 
 export default function ConsistencyTable({ consistency }: Props) {
   const { analysed, terms } = consistency;
+  const { quality, term, location } = useTexts();
 
   if (analysed === 0) {
     return (
       <section>
-        <h3>Términos con varias traducciones</h3>
-        <p className="muted">Ningún término se repite lo suficiente para compararlo.</p>
+        <h3>{quality.variants}</h3>
+        <p className="muted">{quality.nothingToCompare}</p>
       </section>
     );
   }
 
   return (
     <section>
-      <h3>Términos con varias traducciones</h3>
-      <p className="muted">
-        {terms.length} de {analysed} términos repetidos analizados. Es orientativo: puede ser
-        correcto según el contexto o un error del análisis.
-      </p>
+      <h3>{quality.variants}</h3>
+      <p className="muted">{quality.analysed(terms.length, analysed)}</p>
       {terms.length > 0 && (
         <div className="panel scroll">
           <table>
             <thead>
               <tr>
-                <th>Término</th>
-                <th>Traducciones encontradas</th>
+                <th>{term}</th>
+                <th>{quality.translationsFound}</th>
               </tr>
             </thead>
             <tbody>
@@ -41,7 +40,7 @@ export default function ConsistencyTable({ consistency }: Props) {
                       <p key={variant.text}>
                         {variant.text}{" "}
                         <small>
-                          ×{variant.count}, {variant.locations}
+                          ×{variant.count}, {location(variant.locations)}
                         </small>
                       </p>
                     ))}

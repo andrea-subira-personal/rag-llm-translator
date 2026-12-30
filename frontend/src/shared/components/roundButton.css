@@ -1,4 +1,4 @@
-.theme-toggle {
+.round-button {
   display: grid;
   place-items: center;
   width: 44px;
@@ -9,10 +9,10 @@
   border: 1px solid currentcolor;
   border-radius: 50%;
 }
-.theme-toggle:hover {
+.round-button:hover {
   background: rgb(127 127 127 / 0.25);
 }
-.theme-toggle svg {
+.round-button svg {
   width: 22px;
   height: 22px;
   fill: none;
@@ -20,4 +20,8 @@
   stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.round-buttons {
+  display: flex;
+  gap: 10px;
 }

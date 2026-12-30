@@ -1,5 +1,6 @@
 import type { DocumentSummary } from "@as-tra/bff/contract";
 import { useState } from "react";
+import { useTexts } from "../../i18n/language";
 import { resumeDocument } from "../../services/documentService";
 import { errorMessage } from "../../services/httpClient";
 import ErrorMessage from "./ErrorMessage";
@@ -10,6 +11,8 @@ interface Props {
 }
 
 export default function FailureNotice({ document, onResumed }: Props) {
+  const { failure } = useTexts();
+
   const [error, setError] = useState("");
   const hasProgress = document.segments > 0;
 
@@ -25,9 +28,9 @@ export default function FailureNotice({ document, onResumed }: Props) {
   return (
     <div className="failure">
       <ErrorMessage text={error || document.error} />
-      {hasProgress && <p className="muted">Segmentos ya traducidos: {document.segments}</p>}
+      {hasProgress && <p className="muted">{failure.alreadyTranslated(document.segments)}</p>}
       {document.can_resume && (
-        <button onClick={resume}>{hasProgress ? "Continuar" : "Reintentar"}</button>
+        <button onClick={resume}>{hasProgress ? failure.resume : failure.retry}</button>
       )}
     </div>
   );

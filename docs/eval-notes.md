@@ -1,5 +1,8 @@
 # Eval notes
 
+For privacy and copyright reasons, every text used here and in the tests comes from documents
+generated with AI. They are usually cleaner than authentic manuals, so real ones may give worse results.
+
 ## Baseline (2026-12-29)
 `qwen3.5:9b`, temperature 0, 22 segments from three fictional documents. The documents,
 their glossary and the script were temporary and are not in the repository.
@@ -25,7 +28,7 @@ Questions: 8/8 (6 cite the key segment, 2 without an answer are refused).
 - Still literal: "Esperamos que se encuentre bien" for お世話になっております.
 
 ## Related passages (2026-12-29)
-One real technical PDF, 42 segments, one run each. Terms are not in the general glossary.
+One technical PDF generated with AI, 42 segments, one run each. Terms are not in the general glossary.
 
 | Term | No passages | Japanese only (before) | With translation (now) |
 |---|---|---|---|
@@ -50,6 +53,16 @@ The same technical PDF, one run: 27 repeated terms analysed, 8 with several tran
 - **Not detected:** 軸受の軸を交換する (replace the shaft of the bearing) was translated as "cambiar
   el rodamiento del eje". Both terms are present, but their relation is reversed.
 - **False warning:** "Revisen" for 点検, because the glossary only accepts "revisión".
+
+## Checks of figures (2026-12-30)
+Figures are now compared by value, unit and limit. The baseline above is older than this change.
+
+- 32 correct pairs written after the code: 4 false alarms, from figures in words ("tres años") and 10万.
+  Both are now handled and the pairs pass, so they no longer count as new data.
+- 12 wrong pairs, such as 200 V → "200 A": all detected.
+- The 62 segments of two texts translated before: no warnings.
+- 10 sentences translated by the model: no final warnings, one retry.
+- **Limits:** the pairs were written by the author of the checks. Real documents will have other cases.
 
 ## Next
 - Repeat with 2 or 3 real documents and score each segment: correct, minor edit or wrong.

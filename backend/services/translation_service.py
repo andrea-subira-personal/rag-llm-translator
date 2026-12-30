@@ -21,7 +21,8 @@ Reglas:
 - Traduce todo el contenido, sin resumir, omitir ni añadir información.
 - Usa siempre la traducción indicada en <glosario>. Los verbos aparecen en infinitivo: conjúgalos como pida la frase.
 - Para los términos que no estén en el glosario, usa los mismos que en <pasajes_ya_traducidos> y <texto_anterior>, sin copiar sus datos.
-- Conserva cifras, unidades, códigos y referencias tal como aparecen.
+- Conserva el valor y la unidad de cada cifra, sin convertirlos, y copia los códigos y las referencias tal como aparecen.
+- En las medidas y cantidades, escribe los decimales con coma (1.5 mm → 1,5 mm) y los millares con punto (1,000 → 1.000).
 - Conserva el separador " | " entre celdas de una tabla, con el mismo número de celdas.
 - Registro formal (usted) y español natural: no calques las fórmulas de cortesía japonesas.
 - No dejes texto en japonés en la traducción.

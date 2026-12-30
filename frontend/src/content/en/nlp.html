@@ -1,0 +1,707 @@
+<h1>Applied AI in NLP: what I learned building a technical Japanese translator</h1>
+<p class="lead">
+  AS-TRA is a practical case of Applied AI: a language model applied to a specific problem,
+  translating Japanese manuals. This essay gathers the conclusions I drew from building it: which
+  decisions I made, which NLP techniques worked and what remains to be solved.
+</p>
+<p>
+  The model already knew how to translate. The hard part was getting it to translate
+  <em>this</em> manual, with <em>these</em> terms, and making it noticeable when it was wrong. The
+  articles I cite give context to those decisions; the examples and the errors come from the project
+  itself.
+</p>
+
+<nav class="toc" aria-label="Contents of the essay">
+  <a href="#/nlp/ingenieria">1. The engineering</a>
+  <a href="#/nlp/problema">2. The problem</a>
+  <a href="#/nlp/segmentar">3. Segmenting</a>
+  <a href="#/nlp/recuperar">4. Retrieving context</a>
+  <a href="#/nlp/terminos">5. Controlling terms</a>
+  <a href="#/nlp/verificar">6. Verifying</a>
+  <a href="#/nlp/evaluar">7. Evaluating</a>
+  <a href="#/nlp/balance">8. Pros and cons</a>
+  <a href="#/nlp/pendiente">9. Still to be addressed</a>
+  <a href="#/nlp/abierto">10. Open questions</a>
+  <a href="#/nlp/referencias">References</a>
+</nav>
+
+<h2 id="ingenieria">1. The engineering: decisions before models</h2>
+<p>
+  Before talking about linguistics, it helps to see AS-TRA as what it also is: a system with
+  constraints. Four of them shaped almost the whole design: documents
+  <strong>cannot leave the computer</strong>, the graphics card has <strong>8 GB</strong>, there can
+  be no <strong>cost per use</strong>, and <strong>there is no correct translation</strong> to
+  compare with.
+</p>
+
+<h3>Architecture</h3>
+<figure>
+  <ol class="steps">
+    <li><strong>Interface</strong> React. It only draws screens.</li>
+    <li><strong>BFF</strong> Hono. The only entry from the browser.</li>
+    <li><strong>Internal API</strong> FastAPI. Documents, queue and RAG.</li>
+    <li><strong>Models</strong> Ollama. Qwen, running locally.</li>
+  </ol>
+  <figcaption>Figure 1. Each piece only talks to the next one.</figcaption>
+</figure>
+<ul>
+  <li>
+    <strong>The model is a replaceable part.</strong> Only one service talks to the language model,
+    and another one to the embedding model. Changing the provider does not affect the rest.
+  </li>
+  <li>
+    <strong>The layers are checked.</strong> In Python, each one can only use those below it, and
+    continuous integration fails if any of them breaks the rule.
+  </li>
+  <li>
+    <strong>A single data contract.</strong> The API types used by the BFF are generated from the
+    API itself, and the interface takes them from the BFF.
+  </li>
+</ul>
+
+<h3>What happens to a document</h3>
+<p>
+  Translating a manual takes minutes, so the work goes to a background queue. Each segment is saved
+  as soon as it is finished: if the application is closed, it continues where it was. The output of
+  the model is not free text but JSON with a fixed schema, and an invalid answer is handled as one
+  more error. All the embeddings are computed at the beginning because the two models do not fit in
+  graphics memory at the same time, and alternating them would mean reloading them for every
+  sentence.
+</p>
+
+<h3>RAG, fine-tuning and other alternatives</h3>
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>Option</th>
+        <th>Decision</th>
+        <th>Reason</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>RAG</td>
+        <td><strong>Yes</strong></td>
+        <td>
+          Terms change with each document. They are corrected at once, and you can see what the
+          model received
+        </td>
+      </tr>
+      <tr>
+        <td>Fine-tuning</td>
+        <td>Not yet</td>
+        <td>
+          It takes many reviewed translations, which we do not have, and repeating it if the
+          terminology changes. It would be a better fit for a stable style
+        </td>
+      </tr>
+      <tr>
+        <td>Sending the whole document</td>
+        <td>No</td>
+        <td>The context is limited to 6,144 tokens so that it fits in the graphics card</td>
+      </tr>
+      <tr>
+        <td>An agent that decides the steps</td>
+        <td>No</td>
+        <td>The steps are always the same. A fixed pipeline is easier to test and debug</td>
+      </tr>
+      <tr>
+        <td>Vector database</td>
+        <td>No</td>
+        <td>The search stays within one document. The vectors fit in memory</td>
+      </tr>
+      <tr>
+        <td>API of a larger model</td>
+        <td>No</td>
+        <td>It would probably translate better, but documents would leave the computer</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>The actual parameters</h3>
+<div class="scroll">
+  <table>
+    <tbody>
+      <tr>
+        <th>Translation</th>
+        <td>qwen3.5:9b, quantized to 4 bits (6.6 GB), temperature 0</td>
+      </tr>
+      <tr>
+        <th>Embeddings</th>
+        <td>qwen3-embedding, 7.6 billion parameters (4.7 GB)</td>
+      </tr>
+      <tr>
+        <th>Context of each sentence</th>
+        <td>The 2 previous ones and up to 2 passages with a similarity of at least 0.55</td>
+      </tr>
+      <tr>
+        <th>If a check fails</th>
+        <td>1 retry, stating the specific problem</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>What is tested, and how</h3>
+<p>
+  The automated tests cover the code and do not need the model: they run in seconds with every
+  change. The quality of the translation is measured separately, because it is a different question.
+  Mixing them would give false confidence: all the tests passing does not mean that AS-TRA
+  translates well.
+</p>
+<p>
+  The code is on
+  <a href="https://github.com/andrea-subira-personal/rag-llm-translator">GitHub</a>, together with
+  the design decisions and their limitations.
+</p>
+
+<h3>How it was built: my own foundation, enhanced with AI</h3>
+<p>
+  AS-TRA grew out of a RAG system I programmed <strong>by hand</strong> to query long documents:
+  reading and cleaning PDFs, splitting them into chunks, embeddings, search, answers with citations
+  and evaluation. That foundation provided the local models and their configuration, the retrieval
+  of context and the habit of documenting each decision. The requirements, the direction of the
+  system and the linguistic judgement are also mine: which errors are serious in Japanese and what
+  is always decided by a person.
+</p>
+<p>
+  Turning that foundation into a complete application multiplied its size, and that is where
+  <strong>Claude Code</strong> has been an essential tool. AI-generated code was used to extend the
+  backend and to build the tests, the more complex checks and the continuous improvement of the
+  code. It also brought to light faults that are not visible at first glance, such as a check that
+  accepted “15” where the original said “1.5”.
+</p>
+<p>
+  Working this way is Applied AI too: defining the problem well, directing the tool and not
+  accepting a result without checking it. It is the same principle that AS-TRA applies to its
+  translations.
+</p>
+
+<h2 id="problema">2. The problem: fluency is not faithfulness</h2>
+<p>
+  Neural translation took a leap when models stopped squeezing the whole sentence into a single
+  vector and learned to search, for each word they generate, which parts of the original were
+  relevant (<a href="#/nlp/ref-bahdanau">Bahdanau et al., 2015</a>). The Transformer took that idea
+  to the extreme: an architecture based only on attention mechanisms (<a href="#/nlp/ref-vaswani"
+    >Vaswani et al., 2017</a
+  >).
+</p>
+<p>
+  General language models inherited that ability. A broad evaluation of GPT models found very
+  competitive quality in high-resource languages and limited quality in low-resource ones (<a
+    href="#/nlp/ref-hendy"
+    >Hendy et al., 2023</a
+  >). But generating fluent text carries a known risk: producing content that the original does not
+  support (<a href="#/nlp/ref-ji">Ji et al., 2023</a>). In a technical manual, that is not a flaw of
+  style.
+</p>
+<p>These errors really appeared while testing AS-TRA:</p>
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>Original</th>
+        <th>Output of the model</th>
+        <th>What is wrong</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td lang="ja">80°C以上</td>
+        <td><span lang="es">«supera los 80 °C»</span> (exceeds 80 °C)</td>
+        <td><span lang="ja">以上</span> includes 80 °C itself</td>
+      </tr>
+      <tr>
+        <td lang="ja">運転を開始する前に</td>
+        <td><span lang="es">«antes de iniciar la conducción»</span> (before starting to drive)</td>
+        <td>It was about starting up a compressor</td>
+      </tr>
+      <tr>
+        <td lang="ja">軸受の軸を交換する</td>
+        <td>
+          <span lang="es">«cambiar el rodamiento del eje»</span> (replace the bearing of the shaft)
+        </td>
+        <td>The terms are right; their relation is reversed</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  All three sound fine. A reader who does not know Japanese has no reason to be suspicious. Hence
+  the architecture: surrounding generation with steps that can be inspected.
+</p>
+
+<figure>
+  <ol class="steps">
+    <li><strong>Segment</strong> Sentences and morphology</li>
+    <li><strong>Retrieve</strong> Terms, rules and passages</li>
+    <li><strong>Generate</strong> Local model</li>
+    <li><strong>Verify</strong> Code and one retry</li>
+  </ol>
+  <figcaption>
+    Figure 2. The path of each sentence. If verification fails, the retry goes through the model
+    again.
+  </figcaption>
+</figure>
+
+<h2 id="segmentar">3. Segmenting a language without spaces</h2>
+<p>Japanese does not separate words. That affects two levels that should not be confused.</p>
+<p>
+  <strong>The model</strong> works with subwords. SentencePiece showed that they can be learned
+  directly from unsegmented sentences, without a previous word splitter, and it was validated
+  precisely on English-Japanese translation (<a href="#/nlp/ref-kudo">Kudo and Richardson, 2018</a
+  >). For generating, that is enough.
+</p>
+<p>
+  <strong>The glossary</strong> needs real words: with their reading and in dictionary form. A
+  subword is no use for that, and asking the model did not work either: it made up readings, such as
+  “jikuju” for <span lang="ja">軸受</span> (<em>jikuuke</em>). AS-TRA uses a morphological analyser
+  for the words and leaves only the meaning to the model.
+</p>
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>In the text</th>
+        <th>In the glossary</th>
+        <th>Reading</th>
+      </tr>
+    </thead>
+    <tbody lang="ja">
+      <tr>
+        <td>取り外してください</td>
+        <td>取り外す</td>
+        <td>とりはずす</td>
+      </tr>
+      <tr>
+        <td>点検し</td>
+        <td>点検する</td>
+        <td>てんけんする</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  <strong>For:</strong> repeatable results, in dictionary form. <strong>Against:</strong> the
+  analyser depends on its own dictionary, so it fails with uncommon technical compounds, and it does
+  not join forms such as <span lang="ja">読める</span> and <span lang="ja">読む</span>.
+</p>
+
+<h2 id="recuperar">4. Retrieving context without training</h2>
+<p>
+  Retrieval-augmented generation (RAG) combines what the model keeps in its parameters with an
+  external memory that is consulted (<a href="#/nlp/ref-lewis">Lewis et al., 2020</a>). Here the
+  goal changes: we are not looking for the answer to a question, because the text to translate is
+  already known. We are looking for <strong>whatever helps to translate it</strong>.
+</p>
+<p>
+  The idea has precedents in translation. Consulting similar examples during generation improved a
+  neural system with no additional training (<a href="#/nlp/ref-khandelwal"
+    >Khandelwal et al., 2021</a
+  >), and language models can adapt to sentence pairs and domain terminology included in the request
+  itself (<a href="#/nlp/ref-moslem">Moslem et al., 2023</a>). AS-TRA follows this second path:
+</p>
+<pre lang="es"><code>&lt;glosario&gt;
+軸受 → rodamiento
+&lt;/glosario&gt;
+
+&lt;gramatica&gt;
+以上: incluye la cifra: «X o más», «como mínimo»
+&lt;/gramatica&gt;
+
+&lt;texto&gt;
+軸受の温度が80°C以上になった場合は、運転を停止してください。
+&lt;/texto&gt;</code></pre>
+<p class="caption">
+  Simplified example of what the model receives for one sentence. The instructions are in Spanish,
+  the target language; the grammar rule says that <span lang="ja">以上</span> includes the figure
+  itself.
+</p>
+<p>
+  Not everything is searched in the same way, because not everything is similar in the same way:
+</p>
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>What is searched</th>
+        <th>How</th>
+        <th>Why</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Terms</td>
+        <td>Exact match</td>
+        <td>A term is there or it is not; “similar” would be a mistake</td>
+      </tr>
+      <tr>
+        <td>Grammar</td>
+        <td>Regular expressions</td>
+        <td>They are fixed patterns, such as <span lang="ja">以上</span></td>
+      </tr>
+      <tr>
+        <td>Passages</td>
+        <td>Vectors (embeddings)</td>
+        <td>Two sentences can say the same thing in other words</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  More context is not always better. Poorly chosen examples make the translation worse, and semantic
+  similarity is related to how useful they are, but not enough to rely on it alone (<a
+    href="#/nlp/ref-zhang"
+    >Zhang et al., 2023</a
+  >). Models also make worse use of information placed in the middle of a long context (<a
+    href="#/nlp/ref-liu"
+    >Liu et al., 2024</a
+  >). That is why, besides the two previous sentences, at most two similar passages above a
+  threshold are sent, and those that had warnings are discarded.
+</p>
+<p>
+  <strong>For:</strong> no training is needed, and you can see what the model received.
+  <strong>Against:</strong> if the first translation of a term is bad and raises no warning, the
+  passages spread it. Consistency is also a way of repeating mistakes.
+</p>
+
+<h2 id="terminos">5. Controlling the terms</h2>
+<p>
+  There are at least three ways to impose a terminology. Constrained decoding forces the model to
+  write the given words, but it adds cost and can be brittle in realistic conditions. Training it to
+  use the terms it receives proved more effective in the experiments of
+  <a href="#/nlp/ref-dinu">Dinu et al. (2019)</a>. The third one, which AS-TRA uses, is
+  <strong>asking for it in the prompt and checking the result</strong>.
+</p>
+<p>
+  It is the lightest option and also the one that guarantees the least: the model may ignore the
+  request. Checking makes up for part of that weakness, but it brings a difficulty of its own,
+  because Spanish verbs are conjugated. If the fixed term is <span lang="es">«comprobar»</span> (to
+  check), <span lang="es">«compruebe»</span> (check, as an instruction) must be accepted. AS-TRA
+  solves this with tolerant rules: it would rather let a similar verb through than ask the model to
+  spoil a correct sentence.
+</p>
+
+<h2 id="verificar">6. Verifying with something other than the model itself</h2>
+<p>
+  A tempting solution is to ask the model whether its answer is correct. The evidence calls for
+  caution: in reasoning tasks, models struggle to correct themselves without external information,
+  and sometimes they get worse (<a href="#/nlp/ref-huang">Huang et al., 2024</a>). Translating is
+  not the same as reasoning, so the result does not simply carry over, but it suggests a design
+  principle: the error signal should come <strong>from outside</strong>.
+</p>
+<p>
+  A figure looks like the easiest thing to check, and it is not. “1.500” is one and a half in a
+  Japanese text and one thousand five hundred in a Spanish one. That is why the code does not
+  compare loose digits, but whole quantities:
+</p>
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>Original</th>
+        <th>Wrong translation</th>
+        <th>What is checked</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td lang="ja">1.5 MPa</td>
+        <td lang="es">15 MPa</td>
+        <td>The value</td>
+      </tr>
+      <tr>
+        <td lang="ja">1.5 MPa</td>
+        <td lang="es">1,5 kPa</td>
+        <td>The unit</td>
+      </tr>
+      <tr>
+        <td lang="ja">80°C以下</td>
+        <td><span lang="es">más de 80 °C</span> (more than 80 °C)</td>
+        <td>The direction of the limit</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<pre><code>def _spanish_value(figure: str) -&gt; Decimal | str:
+    """1.500 is one thousand five hundred, 1,500 is one and a half, and both 1,5 and 1.5 are valid."""
+    if re.fullmatch(r"[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?", figure):
+        return Decimal(figure.replace(".", "").replace(",", "."))
+    if re.fullmatch(r"[1-9]\d{0,2}(?:,\d{3})+\.\d+|[1-9]\d{0,2}(?:,\d{3}){2,}", figure):
+        return Decimal(figure.replace(",", ""))  # English style, but it has only one reading
+    if re.fullmatch(r"\d+(?:[.,]\d+)?", figure):
+        return Decimal(figure.replace(",", "."))
+    return figure</code></pre>
+<p class="caption">
+  Fragment of <code>quantities.py</code>: how a figure is read in the translation. The first version
+  removed points and commas, so it accepted a 15 instead of 1.5.
+</p>
+<p>
+  If something fails, the model receives the specific problem and has a single retry. If it
+  persists, the sentence is shown with a warning. There are no more rounds: insisting takes time and
+  does not guarantee an improvement.
+</p>
+<p>
+  <strong>For:</strong> it is fast, explainable and does not depend on the opinion of the model.
+  <strong>Against:</strong> it only detects what someone thought of checking. In
+  <span lang="ja">軸受の軸を交換する</span>, the figures and the terms are correct, and the meaning
+  is not.
+</p>
+
+<h2 id="evaluar">7. Evaluating without fooling yourself</h2>
+<p>
+  Learned metrics such as COMET compare the original, the translation and a human reference, and
+  they are closer to human judgement than earlier ones (<a href="#/nlp/ref-rei">Rei et al., 2020</a
+  >). Someone who uploads their own manual does not have that reference. Using another model as a
+  judge is possible, but it introduces biases, for example towards long answers or its own (<a
+    href="#/nlp/ref-zheng"
+    >Zheng et al., 2023</a
+  >).
+</p>
+<p>
+  AS-TRA measures something more modest: whether terms and figures are respected. This is an
+  internal test with 22 sentences from three fictional documents:
+</p>
+<figure>
+  <div class="bars">
+    <p>Terms respected</p>
+    <div class="bar" style="--value: 70.3%">
+      <span>Without glossary or grammar</span><b>26 of 37</b>
+    </div>
+    <div class="bar with" style="--value: 100%">
+      <span>With glossary and grammar</span><b>37 of 37</b>
+    </div>
+    <p>Sentences with correct figures and limits</p>
+    <div class="bar" style="--value: 90.9%">
+      <span>Without glossary or grammar</span><b>20 of 22</b>
+    </div>
+    <div class="bar with" style="--value: 100%">
+      <span>With glossary and grammar</span><b>22 of 22</b>
+    </div>
+  </div>
+  <figcaption>Figure 3. Internal test with qwen3.5:9b, a single run.</figcaption>
+</figure>
+<p class="callout">
+  <strong>How not to read this chart.</strong> The texts, the glossary and the checks were written
+  together and adjusted after seeing results. It shows that the pieces work, not that AS-TRA
+  translates real documents well. Claiming that would take new texts and human review. The test also
+  predates the current checks of figures.
+</p>
+
+<h3>Where the test texts come from</h3>
+<p>
+  For privacy, and to avoid copyright problems, all the texts used in the trials, the tests and the
+  examples of this project come from <strong>documents generated with AI</strong>. They have no
+  human author and belong to no company, and the repository includes no third-party documents.
+</p>
+<p>
+  This has a cost: a generated text is usually cleaner and more regular than an authentic manual.
+  One more reason not to take the quality with real documents as proven.
+</p>
+
+<h2 id="balance">8. Pros and cons</h2>
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>Technique</th>
+        <th>What it adds</th>
+        <th>What it costs</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Local model</td>
+        <td>Documents do not leave the computer</td>
+        <td>A smaller model, limited by the graphics card</td>
+      </tr>
+      <tr>
+        <td>Morphological analysis</td>
+        <td>Repeatable words and readings</td>
+        <td>Fails with words it does not know</td>
+      </tr>
+      <tr>
+        <td>Retrieval</td>
+        <td>Consistency without training</td>
+        <td>Can repeat an earlier mistake</td>
+      </tr>
+      <tr>
+        <td>Terms in the prompt</td>
+        <td>They can be changed at any time</td>
+        <td>The model may ignore them</td>
+      </tr>
+      <tr>
+        <td>Checks with code</td>
+        <td>Clear and cheap warnings</td>
+        <td>They do not understand meaning</td>
+      </tr>
+      <tr>
+        <td>Human review</td>
+        <td>Detects what nothing else detects</td>
+        <td>Time, and knowing Japanese</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  None is enough on its own. Their value is that <strong>they fail in different ways</strong>: what
+  one lets through, another may point out.
+</p>
+
+<h2 id="pendiente">9. Still to be addressed</h2>
+<p>This is pending work, not unanswered questions: we know what is missing and what it leads to.</p>
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>What is missing</th>
+        <th>What can happen today</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Swapped figures with the same unit</td>
+        <td>“Between 20 and 10 mm” instead of “between 10 and 20 mm” raises no warning</td>
+      </tr>
+      <tr>
+        <td>Figures attached to another part</td>
+        <td>The tightening torque of one bolt may end up on another</td>
+      </tr>
+      <tr>
+        <td>Limits that disappear</td>
+        <td>
+          Translating <span lang="ja">80°C以上</span> as “80 °C” raises no warning: only an opposite
+          limit is detected
+        </td>
+      </tr>
+      <tr>
+        <td>Signs</td>
+        <td>A “−10 °C” turned into “10 °C” goes unnoticed</td>
+      </tr>
+      <tr>
+        <td>Compound or uncommon units</td>
+        <td>In “mm/s” the figure is checked, but not the unit</td>
+      </tr>
+      <tr>
+        <td>Figures written in words</td>
+        <td>Up to ten they are accepted in common cases; the rest may raise false warnings</td>
+      </tr>
+      <tr>
+        <td>Compounds the analyser does not know</td>
+        <td>
+          <span lang="ja">締結技術</span> is split wrongly, into <span lang="ja">締</span> and
+          <span lang="ja">結技術</span>
+        </td>
+      </tr>
+      <tr>
+        <td>Evaluation with real documents</td>
+        <td>
+          We do not know how much each technique adds on its own, or how it compares with other
+          translators
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  The last one matters most. Without it, the others are ranked by intuition and not by the harm they
+  cause.
+</p>
+
+<h2 id="abierto">10. Open questions</h2>
+<ul>
+  <li>
+    <strong>Relations between terms.</strong> Can we detect that “the shaft of the bearing” has
+    become “the bearing of the shaft” without resorting to another model?
+  </li>
+  <li>
+    <strong>Useful doubt.</strong> When asked to point out its assumptions, the model missed two of
+    the three ambiguities prepared to test it. How do you get it to doubt when it should?
+  </li>
+  <li>
+    <strong>Consistency in long texts.</strong> In a PDF of 42 segments, also generated with AI,
+    retrieving passages with their translation coincided with more consistency in two terms and did
+    not change another four. What would happen with a whole book?
+  </li>
+</ul>
+<p>
+  My conclusion after the project is less spectacular than the technology: in natural language, much
+  of AI engineering consists of deciding <strong>what should not be entrusted to the model</strong>.
+</p>
+
+<h2 id="referencias">References</h2>
+<ul class="references">
+  <li id="ref-bahdanau">
+    Bahdanau, D., Cho, K. and Bengio, Y. (2015).
+    <cite lang="en">Neural Machine Translation by Jointly Learning to Align and Translate</cite>.
+    ICLR 2015. <a href="https://arxiv.org/abs/1409.0473">arXiv:1409.0473</a>
+  </li>
+  <li id="ref-dinu">
+    Dinu, G., Mathur, P., Federico, M. and Al-Onaizan, Y. (2019).
+    <cite lang="en">Training Neural Machine Translation To Apply Terminology Constraints</cite>. ACL
+    2019. <a href="https://arxiv.org/abs/1906.01105">arXiv:1906.01105</a>
+  </li>
+  <li id="ref-hendy">
+    Hendy, A. et al. (2023).
+    <cite lang="en">How Good Are GPT Models at Machine Translation? A Comprehensive Evaluation</cite
+    >. <a href="https://arxiv.org/abs/2302.09210">arXiv:2302.09210</a>
+  </li>
+  <li id="ref-huang">
+    Huang, J. et al. (2024).
+    <cite lang="en">Large Language Models Cannot Self-Correct Reasoning Yet</cite>. ICLR 2024.
+    <a href="https://arxiv.org/abs/2310.01798">arXiv:2310.01798</a>
+  </li>
+  <li id="ref-ji">
+    Ji, Z. et al. (2023).
+    <cite lang="en">Survey of Hallucination in Natural Language Generation</cite>. ACM Computing
+    Surveys. <a href="https://arxiv.org/abs/2202.03629">arXiv:2202.03629</a>
+  </li>
+  <li id="ref-khandelwal">
+    Khandelwal, U., Fan, A., Jurafsky, D., Zettlemoyer, L. and Lewis, M. (2021).
+    <cite lang="en">Nearest Neighbor Machine Translation</cite>. ICLR 2021.
+    <a href="https://arxiv.org/abs/2010.00710">arXiv:2010.00710</a>
+  </li>
+  <li id="ref-kudo">
+    Kudo, T. and Richardson, J. (2018).
+    <cite lang="en"
+      >SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural
+      Text Processing</cite
+    >. EMNLP 2018. <a href="https://arxiv.org/abs/1808.06226">arXiv:1808.06226</a>
+  </li>
+  <li id="ref-lewis">
+    Lewis, P. et al. (2020).
+    <cite lang="en">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</cite>. NeurIPS
+    2020. <a href="https://arxiv.org/abs/2005.11401">arXiv:2005.11401</a>
+  </li>
+  <li id="ref-liu">
+    Liu, N. F. et al. (2024).
+    <cite lang="en">Lost in the Middle: How Language Models Use Long Contexts</cite>. TACL.
+    <a href="https://arxiv.org/abs/2307.03172">arXiv:2307.03172</a>
+  </li>
+  <li id="ref-moslem">
+    Moslem, Y., Haque, R., Kelleher, J. D. and Way, A. (2023).
+    <cite lang="en">Adaptive Machine Translation with Large Language Models</cite>. EAMT 2023.
+    <a href="https://arxiv.org/abs/2301.13294">arXiv:2301.13294</a>
+  </li>
+  <li id="ref-rei">
+    Rei, R., Stewart, C., Farinha, A. C. and Lavie, A. (2020).
+    <cite lang="en">COMET: A Neural Framework for MT Evaluation</cite>. EMNLP 2020.
+    <a href="https://arxiv.org/abs/2009.09025">arXiv:2009.09025</a>
+  </li>
+  <li id="ref-vaswani">
+    Vaswani, A. et al. (2017). <cite lang="en">Attention Is All You Need</cite>.
+    <a href="https://arxiv.org/abs/1706.03762">arXiv:1706.03762</a>
+  </li>
+  <li id="ref-zhang">
+    Zhang, B., Haddow, B. and Birch, A. (2023).
+    <cite lang="en">Prompting Large Language Model for Machine Translation: A Case Study</cite>.
+    <a href="https://arxiv.org/abs/2301.07069">arXiv:2301.07069</a>
+  </li>
+  <li id="ref-zheng">
+    Zheng, L. et al. (2023).
+    <cite lang="en">Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</cite>. NeurIPS 2023
+    Datasets and Benchmarks. <a href="https://arxiv.org/abs/2306.05685">arXiv:2306.05685</a>
+  </li>
+</ul>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTexts } from "../../i18n/language";
 import { errorMessage } from "../../services/httpClient";
 import { uploadDocument } from "../../services/uploadService";
 import ErrorMessage from "../../shared/components/ErrorMessage";
@@ -6,6 +7,8 @@ import DropZone from "./DropZone";
 import "./upload.css";
 
 export default function UploadForm({ onUploaded }: { onUploaded: () => void }) {
+  const texts = useTexts().upload;
+
   const [uploading, setUploading] = useState(false);
   const [reviewTerms, setReviewTerms] = useState(true);
   const [error, setError] = useState("");
@@ -33,7 +36,7 @@ export default function UploadForm({ onUploaded }: { onUploaded: () => void }) {
           checked={reviewTerms}
           onChange={(event) => setReviewTerms(event.target.checked)}
         />
-        Revisar los términos antes de traducir (recomendado para textos largos)
+        {texts.reviewTerms}
       </label>
     </>
   );

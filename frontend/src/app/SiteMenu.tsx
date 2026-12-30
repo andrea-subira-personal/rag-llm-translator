@@ -1,3 +1,4 @@
+import { useTexts } from "../i18n/language";
 import type { Route } from "../shared/hooks/useHashRoute";
 
 const LINKS: { page: Route["page"]; href: string; label: string }[] = [
@@ -7,8 +8,10 @@ const LINKS: { page: Route["page"]; href: string; label: string }[] = [
 ];
 
 export default function SiteMenu({ current }: { current: Route["page"] }) {
+  const { site } = useTexts();
+
   return (
-    <nav className="site-menu" aria-label="Principal">
+    <nav className="site-menu" aria-label={site.menu}>
       <div className="site-width">
         {LINKS.map(({ page, href, label }) => (
           <a key={page} href={href} lang="en" aria-current={page === current ? "page" : undefined}>

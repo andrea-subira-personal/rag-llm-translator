@@ -1,4 +1,5 @@
 import type { VocabularyEntry } from "@as-tra/bff/contract";
+import { useTexts } from "../../i18n/language";
 
 interface Props {
   entry: VocabularyEntry;
@@ -6,12 +7,14 @@ interface Props {
 }
 
 export default function TermRow({ entry, onChange }: Props) {
+  const { terms } = useTexts();
+
   return (
     <tr>
       <td>
         <input
           type="checkbox"
-          aria-label={`Fijar ${entry.term}`}
+          aria-label={terms.fixTerm(entry.term)}
           checked={entry.fixed}
           onChange={(event) => onChange({ fixed: event.target.checked })}
         />
@@ -25,11 +28,12 @@ export default function TermRow({ entry, onChange }: Props) {
         {/* Correcting a translation also fixes it: that is why someone would correct it */}
         <input
           type="text"
-          aria-label={`Traducción de ${entry.term}`}
+          lang="es"
+          aria-label={terms.translationOf(entry.term)}
           value={entry.meaning}
           onChange={(event) => onChange({ meaning: event.target.value, fixed: true })}
         />
-        {entry.origin === "general" && <small>Ya está en tu glosario general</small>}
+        {entry.origin === "general" && <small>{terms.inGeneralGlossary}</small>}
       </td>
       <td>{entry.count}</td>
     </tr>

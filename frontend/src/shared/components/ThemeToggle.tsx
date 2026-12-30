@@ -1,5 +1,6 @@
+import { useTexts } from "../../i18n/language";
 import { useTheme } from "../hooks/useTheme";
-import "./themeToggle.css";
+import "./roundButton.css";
 
 const SUN = (
   <>
@@ -12,10 +13,12 @@ const MOON = <path d="M20.5 14.2A8.7 8.7 0 0 1 9.8 3.5a8.7 8.7 0 1 0 10.7 10.7Z"
 /** The icon is the theme you change to: the moon during the day and the sun at night. */
 export default function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
-  const label = theme === "dark" ? "Tema de día" : "Tema de noche";
+  const { site } = useTexts();
+
+  const label = theme === "dark" ? site.dayTheme : site.nightTheme;
 
   return (
-    <button className="theme-toggle" onClick={toggleTheme} aria-label={label} title={label}>
+    <button className="round-button" onClick={toggleTheme} aria-label={label} title={label}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         {theme === "dark" ? SUN : MOON}
       </svg>

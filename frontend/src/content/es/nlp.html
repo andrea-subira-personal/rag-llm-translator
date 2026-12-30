@@ -1,23 +1,182 @@
-<h1>Ingeniería de IA aplicada al lenguaje natural: el caso del japonés técnico</h1>
+<h1>Applied AI en NLP: lo aprendido al construir un traductor de japonés técnico</h1>
 <p class="lead">
-  Un modelo de lenguaje ya sabe traducir. Lo difícil es que traduzca <em>este</em> manual, con
-  <em>estos</em> términos, y que se note cuándo se ha equivocado. Este ensayo repasa las técnicas
-  que usa AS-TRA para acercarse a eso, lo que aportan y lo que no resuelven.
+  AS-TRA es un caso práctico de Applied AI: un modelo de lenguaje aplicado a un problema concreto,
+  traducir manuales japoneses. Este ensayo reúne las conclusiones que saqué al construirlo: qué
+  decisiones tomé, qué técnicas de NLP funcionaron y qué queda por resolver.
+</p>
+<p>
+  El modelo ya sabía traducir. Lo difícil fue conseguir que tradujera <em>este</em> manual, con
+  <em>estos</em> términos, y que se notara cuándo se equivocaba. Los artículos que cito dan contexto
+  a esas decisiones; los ejemplos y los errores son del propio proyecto.
 </p>
 
 <nav class="toc" aria-label="Índice del ensayo">
-  <a href="#/nlp/problema">1. El problema</a>
-  <a href="#/nlp/segmentar">2. Segmentar</a>
-  <a href="#/nlp/recuperar">3. Recuperar contexto</a>
-  <a href="#/nlp/terminos">4. Controlar términos</a>
-  <a href="#/nlp/verificar">5. Verificar</a>
-  <a href="#/nlp/evaluar">6. Evaluar</a>
-  <a href="#/nlp/balance">7. Pros y contras</a>
-  <a href="#/nlp/abierto">8. Preguntas abiertas</a>
+  <a href="#/nlp/ingenieria">1. La ingeniería</a>
+  <a href="#/nlp/problema">2. El problema</a>
+  <a href="#/nlp/segmentar">3. Segmentar</a>
+  <a href="#/nlp/recuperar">4. Recuperar contexto</a>
+  <a href="#/nlp/terminos">5. Controlar términos</a>
+  <a href="#/nlp/verificar">6. Verificar</a>
+  <a href="#/nlp/evaluar">7. Evaluar</a>
+  <a href="#/nlp/balance">8. Pros y contras</a>
+  <a href="#/nlp/pendiente">9. Todavía por abordar</a>
+  <a href="#/nlp/abierto">10. Preguntas abiertas</a>
   <a href="#/nlp/referencias">Referencias</a>
 </nav>
 
-<h2 id="problema">1. El problema: fluidez no es fidelidad</h2>
+<h2 id="ingenieria">1. La ingeniería: decisiones antes que modelos</h2>
+<p>
+  Antes de hablar de lingüística, conviene ver AS-TRA como lo que también es: un sistema con
+  restricciones. Cuatro marcaron casi todo el diseño: los documentos
+  <strong>no pueden salir del equipo</strong>, la tarjeta gráfica tiene <strong>8 GB</strong>, no
+  puede haber <strong>coste por uso</strong> y
+  <strong>no existe una traducción correcta</strong> con la que comparar.
+</p>
+
+<h3>Arquitectura</h3>
+<figure>
+  <ol class="steps">
+    <li><strong>Interfaz</strong> React. Solo pinta pantallas.</li>
+    <li><strong>BFF</strong> Hono. Única entrada desde el navegador.</li>
+    <li><strong>API interna</strong> FastAPI. Documentos, cola y RAG.</li>
+    <li><strong>Modelos</strong> Ollama. Qwen, en local.</li>
+  </ol>
+  <figcaption>Figura 1. Cada pieza solo habla con la siguiente.</figcaption>
+</figure>
+<ul>
+  <li>
+    <strong>El modelo es una pieza sustituible.</strong> Solo un servicio habla con el modelo de
+    lenguaje y otro con el de vectores. Cambiar de proveedor no afecta al resto.
+  </li>
+  <li>
+    <strong>Las capas se comprueban.</strong> En Python, cada una solo puede usar las inferiores, y
+    la integración continua falla si alguna se salta la regla.
+  </li>
+  <li>
+    <strong>Un solo contrato de datos.</strong> Los tipos que el BFF usa de la API se generan a
+    partir de ella, y la interfaz los toma del BFF.
+  </li>
+</ul>
+
+<h3>Qué ocurre con un documento</h3>
+<p>
+  Traducir un manual lleva minutos, así que el trabajo va a una cola en segundo plano. Cada
+  fragmento se guarda al terminar: si se cierra la aplicación, continúa donde estaba. La salida del
+  modelo no es texto libre, sino JSON con un esquema fijo, y una respuesta inválida se trata como un
+  error más. Los vectores se calculan todos al principio porque los dos modelos no caben a la vez en
+  la memoria gráfica, y alternarlos obligaría a recargarlos en cada frase.
+</p>
+
+<h3>RAG, <em>fine-tuning</em> y otras alternativas</h3>
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>Opción</th>
+        <th>Decisión</th>
+        <th>Motivo</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>RAG</td>
+        <td><strong>Sí</strong></td>
+        <td>
+          Los términos cambian en cada documento. Se corrigen al momento y se ve qué recibió el
+          modelo
+        </td>
+      </tr>
+      <tr>
+        <td><em>Fine-tuning</em></td>
+        <td>Todavía no</td>
+        <td>
+          Exige muchas traducciones revisadas, que no tenemos, y repetirlo si cambia la
+          terminología. Encajaría mejor para fijar un estilo estable
+        </td>
+      </tr>
+      <tr>
+        <td>Enviar el documento entero</td>
+        <td>No</td>
+        <td>El contexto está limitado a 6.144 tokens para que quepa en la tarjeta gráfica</td>
+      </tr>
+      <tr>
+        <td>Agente que decide los pasos</td>
+        <td>No</td>
+        <td>
+          Los pasos son siempre los mismos. Un recorrido fijo es más fácil de probar y depurar
+        </td>
+      </tr>
+      <tr>
+        <td>Base de datos vectorial</td>
+        <td>No</td>
+        <td>Solo se busca dentro de un documento. Los vectores caben en memoria</td>
+      </tr>
+      <tr>
+        <td>API de un modelo mayor</td>
+        <td>No</td>
+        <td>Probablemente traduciría mejor, pero los documentos saldrían del equipo</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Los parámetros, en concreto</h3>
+<div class="scroll">
+  <table>
+    <tbody>
+      <tr>
+        <th>Traducción</th>
+        <td>qwen3.5:9b, cuantizado a 4 bits (6,6 GB), temperatura 0</td>
+      </tr>
+      <tr>
+        <th>Vectores</th>
+        <td>qwen3-embedding, 7.600 millones de parámetros (4,7 GB)</td>
+      </tr>
+      <tr>
+        <th>Contexto de cada frase</th>
+        <td>Las 2 anteriores y hasta 2 pasajes con similitud mínima de 0,55</td>
+      </tr>
+      <tr>
+        <th>Si falla una comprobación</th>
+        <td>1 reintento, indicando el problema concreto</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Qué se prueba y cómo</h3>
+<p>
+  Los tests automáticos cubren el código y no necesitan el modelo: se ejecutan en segundos con cada
+  cambio. La calidad de la traducción se mide aparte, porque es otra pregunta. Mezclarlas daría una
+  falsa seguridad: que todos los tests pasen no significa que AS-TRA traduzca bien.
+</p>
+<p>
+  El código está en
+  <a href="https://github.com/andrea-subira-personal/rag-llm-translator">GitHub</a>, junto con las
+  decisiones de diseño y sus limitaciones.
+</p>
+
+<h3>Cómo se ha construido: base propia, potenciada con IA</h3>
+<p>
+  AS-TRA nace de un sistema RAG que programé <strong>a mano</strong> para consultar documentos
+  largos: lectura y limpieza de PDF, división en fragmentos, vectores, búsqueda, respuestas con
+  citas y evaluación. De esa base vienen los modelos locales y su configuración, la recuperación de
+  contexto y la costumbre de documentar cada decisión. También son míos los requisitos, el rumbo del
+  sistema y el criterio lingüístico: qué error es grave en japonés y qué decide siempre una persona.
+</p>
+<p>
+  Convertir esa base en una aplicación completa multiplicó su tamaño, y ahí
+  <strong>Claude Code</strong> ha sido una herramienta imprescindible. Con código generado por IA se
+  amplió el backend y se construyeron los tests, las comprobaciones más complejas y la mejora
+  continua del código. También sacó a la luz fallos que no se ven a simple vista, como una
+  verificación que daba por bueno «15» donde el original decía «1.5».
+</p>
+<p>
+  Trabajar así también es Applied AI: definir bien el problema, dirigir la herramienta y no dar por
+  válido un resultado sin comprobarlo. Es el mismo principio que AS-TRA aplica a sus traducciones.
+</p>
+
+<h2 id="problema">2. El problema: fluidez no es fidelidad</h2>
 <p>
   La traducción neuronal dio un salto cuando los modelos dejaron de comprimir toda la frase en un
   único vector y aprendieron a buscar, para cada palabra generada, qué partes del original eran
@@ -76,12 +235,12 @@
     <li><strong>Verificar</strong> Código y un reintento</li>
   </ol>
   <figcaption>
-    Figura 1. Recorrido de cada frase. Si la verificación falla, el reintento vuelve a pasar por el
+    Figura 2. Recorrido de cada frase. Si la verificación falla, el reintento vuelve a pasar por el
     modelo.
   </figcaption>
 </figure>
 
-<h2 id="segmentar">2. Segmentar un idioma sin espacios</h2>
+<h2 id="segmentar">3. Segmentar un idioma sin espacios</h2>
 <p>El japonés no separa las palabras. Eso afecta a dos niveles que conviene no confundir.</p>
 <p>
   <strong>El modelo</strong> trabaja con subpalabras. SentencePiece mostró que se pueden aprender
@@ -125,7 +284,7 @@
   <span lang="ja">読む</span>.
 </p>
 
-<h2 id="recuperar">3. Recuperar contexto sin entrenar</h2>
+<h2 id="recuperar">4. Recuperar contexto sin entrenar</h2>
 <p>
   La generación aumentada con recuperación (RAG) combina lo que el modelo guarda en sus parámetros
   con una memoria externa que se consulta (<a href="#/nlp/ref-lewis">Lewis et al., 2020</a>). Aquí
@@ -198,7 +357,7 @@
   los pasajes la propagan. La coherencia también sirve para repetir errores.
 </p>
 
-<h2 id="terminos">4. Controlar los términos</h2>
+<h2 id="terminos">5. Controlar los términos</h2>
 <p>
   Hay al menos tres formas de imponer una terminología. Restringir la decodificación obliga al
   modelo a escribir las palabras indicadas, pero añade coste y puede ser frágil en condiciones
@@ -215,7 +374,7 @@
   una frase correcta.
 </p>
 
-<h2 id="verificar">5. Verificar con algo que no sea el propio modelo</h2>
+<h2 id="verificar">6. Verificar con algo que no sea el propio modelo</h2>
 <p>
   Una solución tentadora es preguntar al modelo si su respuesta es correcta. La evidencia invita a
   la prudencia: en tareas de razonamiento, los modelos tienen dificultades para corregirse sin
@@ -223,14 +382,51 @@
   Traducir no es lo mismo que razonar, así que el resultado no se traslada sin más, pero sugiere un
   criterio de diseño: que la señal de error venga <strong>de fuera</strong>.
 </p>
-<p>Una cifra que desaparece no necesita interpretación. Se comprueba con código:</p>
-<pre><code>def numbers(text: str) -&gt; set[str]:
-    """Numbers without separators: 1,000 / 1.000 / 1000 are the same number."""
-    found = re.findall(r"\d+(?:[.,]\d+)*", normalize(text))
-    return {re.sub(r"[.,]", "", number) for number in found}</code></pre>
+<p>
+  Una cifra parece lo más fácil de comprobar, y no lo es. «1.500» es uno y medio en un texto japonés
+  y mil quinientos en uno español. Por eso el código no compara dígitos sueltos, sino cantidades
+  completas:
+</p>
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>Original</th>
+        <th>Traducción errónea</th>
+        <th>Qué se comprueba</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td lang="ja">1.5 MPa</td>
+        <td>15 MPa</td>
+        <td>El valor</td>
+      </tr>
+      <tr>
+        <td lang="ja">1.5 MPa</td>
+        <td>1,5 kPa</td>
+        <td>La unidad</td>
+      </tr>
+      <tr>
+        <td lang="ja">80°C以下</td>
+        <td>más de 80 °C</td>
+        <td>El sentido del límite</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<pre><code>def _spanish_value(figure: str) -&gt; Decimal | str:
+    """1.500 is one thousand five hundred, 1,500 is one and a half, and both 1,5 and 1.5 are valid."""
+    if re.fullmatch(r"[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?", figure):
+        return Decimal(figure.replace(".", "").replace(",", "."))
+    if re.fullmatch(r"[1-9]\d{0,2}(?:,\d{3})+\.\d+|[1-9]\d{0,2}(?:,\d{3}){2,}", figure):
+        return Decimal(figure.replace(",", ""))  # English style, but it has only one reading
+    if re.fullmatch(r"\d+(?:[.,]\d+)?", figure):
+        return Decimal(figure.replace(",", "."))
+    return figure</code></pre>
 <p class="caption">
-  Fragmento de <code>quality_service.py</code>. Tratar «1.000» y «1,000» como iguales evita avisos
-  falsos, pero también oculta la diferencia entre 1,5 y 15.
+  Fragmento de <code>quantities.py</code>: cómo se lee una cifra en la traducción. La primera
+  versión quitaba puntos y comas, y por eso daba por bueno un 15 en lugar de 1,5.
 </p>
 <p>
   Si algo falla, el modelo recibe el problema concreto y tiene un solo reintento. Si persiste, la
@@ -243,7 +439,7 @@
   significado no.
 </p>
 
-<h2 id="evaluar">6. Evaluar sin engañarse</h2>
+<h2 id="evaluar">7. Evaluar sin engañarse</h2>
 <p>
   Las métricas aprendidas, como COMET, comparan el original, la traducción y una referencia humana,
   y se acercan más que las anteriores al juicio de las personas (<a href="#/nlp/ref-rei"
@@ -275,16 +471,28 @@
       <span>Con glosario y gramática</span><b>22 de 22</b>
     </div>
   </div>
-  <figcaption>Figura 2. Prueba interna con qwen3.5:9b, una ejecución.</figcaption>
+  <figcaption>Figura 3. Prueba interna con qwen3.5:9b, una ejecución.</figcaption>
 </figure>
 <p class="callout">
   <strong>Cómo no leer este gráfico.</strong> Los textos, el glosario y las comprobaciones se
   escribieron juntos y se ajustaron después de ver resultados. Demuestra que las piezas funcionan,
   no que AS-TRA traduzca bien documentos reales. Para afirmarlo harían falta textos nuevos y
-  revisión humana.
+  revisión humana. Además, la prueba es anterior a las comprobaciones actuales de cifras.
 </p>
 
-<h2 id="balance">7. Pros y contras</h2>
+<h3>De dónde salen los textos de prueba</h3>
+<p>
+  Por privacidad y para evitar problemas de derechos de autor, todos los textos usados en las
+  pruebas, los tests y los ejemplos de este proyecto proceden de
+  <strong>documentos generados con IA</strong>. No tienen un autor humano ni pertenecen a ninguna
+  empresa, y el repositorio no incluye documentos de terceros.
+</p>
+<p>
+  Tiene un coste: un texto generado suele ser más limpio y regular que un manual auténtico. Otra
+  razón para no dar por demostrada la calidad con documentos reales.
+</p>
+
+<h2 id="balance">8. Pros y contras</h2>
 <div class="scroll">
   <table>
     <thead>
@@ -333,7 +541,69 @@
   que una deja pasar, otra puede señalarlo.
 </p>
 
-<h2 id="abierto">8. Preguntas abiertas</h2>
+<h2 id="pendiente">9. Todavía por abordar</h2>
+<p>
+  Esto es trabajo pendiente, no preguntas sin respuesta: sabemos qué falta y qué consecuencia tiene.
+</p>
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>Qué falta</th>
+        <th>Qué puede pasar hoy</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Cifras intercambiadas con la misma unidad</td>
+        <td>«Entre 20 y 10 mm» en lugar de «entre 10 y 20 mm» no genera aviso</td>
+      </tr>
+      <tr>
+        <td>Cifras asociadas a otra pieza</td>
+        <td>El par de apriete de un tornillo puede acabar en otro</td>
+      </tr>
+      <tr>
+        <td>Límites que desaparecen</td>
+        <td>
+          Traducir <span lang="ja">80°C以上</span> como «80 °C» no genera aviso: solo se detecta un
+          límite contrario
+        </td>
+      </tr>
+      <tr>
+        <td>Signos</td>
+        <td>Un «−10 °C» convertido en «10 °C» pasa sin aviso</td>
+      </tr>
+      <tr>
+        <td>Unidades compuestas o poco comunes</td>
+        <td>En «mm/s» se comprueba la cifra, pero no la unidad</td>
+      </tr>
+      <tr>
+        <td>Cifras escritas con palabras</td>
+        <td>Se aceptan hasta diez en los casos corrientes; el resto puede dar avisos falsos</td>
+      </tr>
+      <tr>
+        <td>Compuestos que el analizador no conoce</td>
+        <td>
+          <span lang="ja">締結技術</span> se separa mal, en <span lang="ja">締</span> y
+          <span lang="ja">結技術</span>
+        </td>
+      </tr>
+      <tr>
+        <td>Evaluación con documentos reales</td>
+        <td>
+          No sabemos cuánto aporta cada técnica por separado ni cómo se compara con otros
+          traductores
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  La última es la más importante. Sin ella, las demás se ordenan por intuición y no por el daño que
+  causan.
+</p>
+
+<h2 id="abierto">10. Preguntas abiertas</h2>
 <ul>
   <li>
     <strong>Relaciones entre términos.</strong> ¿Se puede detectar que «el eje del rodamiento» se ha
@@ -344,14 +614,15 @@
     tres ambigüedades preparadas para probarlo. ¿Cómo se consigue que dude cuando debe?
   </li>
   <li>
-    <strong>Coherencia en textos largos.</strong> En un PDF real de 42 fragmentos, recuperar pasajes
-    con su traducción coincidió con más coherencia en dos términos y no cambió otros cuatro. ¿Qué
-    pasaría con un libro entero?
+    <strong>Coherencia en textos largos.</strong> En un PDF de 42 fragmentos, también generado con
+    IA, recuperar pasajes con su traducción coincidió con más coherencia en dos términos y no cambió
+    otros cuatro. ¿Qué pasaría con un libro entero?
   </li>
 </ul>
 <p>
-  La conclusión es menos espectacular que la tecnología: en lenguaje natural, buena parte de la
-  ingeniería de IA consiste en decidir <strong>qué no se le debe confiar al modelo</strong>.
+  Mi conclusión tras el proyecto es menos espectacular que la tecnología: en lenguaje natural, buena
+  parte de la ingeniería de IA consiste en decidir
+  <strong>qué no se le debe confiar al modelo</strong>.
 </p>
 
 <h2 id="referencias">Referencias</h2>

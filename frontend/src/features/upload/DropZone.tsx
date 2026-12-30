@@ -1,4 +1,5 @@
 import { type DragEvent, useState } from "react";
+import { useTexts } from "../../i18n/language";
 import { ACCEPTED_FORMATS } from "../../services/uploadService";
 
 /** The banner also opens the file picker of this input. */
@@ -10,6 +11,8 @@ interface Props {
 }
 
 export default function DropZone({ uploading, onFile }: Props) {
+  const { upload } = useTexts();
+
   const [dragging, setDragging] = useState(false);
 
   function send(files: FileList | null) {
@@ -43,10 +46,8 @@ export default function DropZone({ uploading, onFile }: Props) {
           event.target.value = ""; // allows choosing the same file again
         }}
       />
-      <strong>{uploading ? "Subiendo…" : "Sube el texto que quieres traducir"}</strong>
-      <span>
-        Elige un archivo o arrástralo aquí: PDF con texto, Word, Excel o TXT, máximo 50 MB
-      </span>
+      <strong>{uploading ? upload.uploading : upload.title}</strong>
+      <span>{upload.hint}</span>
     </label>
   );
 }

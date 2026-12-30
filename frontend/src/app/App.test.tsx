@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import aboutHtml from "../content/about.html?raw";
-import nlpHtml from "../content/nlp.html?raw";
+import aboutHtml from "../content/es/about.html?raw";
+import nlpHtml from "../content/es/nlp.html?raw";
 import App from "./App";
 
 vi.mock("../services/documentService", () => ({
@@ -30,7 +30,7 @@ afterEach(cleanup);
 it.each([
   ["#/", "Home", /Del japonés técnico/],
   ["#/about", "About Us", /About Us/],
-  ["#/nlp/evaluar", "NLP-related considerations", /Ingeniería de IA/],
+  ["#/nlp/evaluar", "NLP-related considerations", /^Applied AI en NLP/],
 ])("shows %s with its menu entry marked", (hash, label, title) => {
   open(hash);
   expect(currentLink()).toBe(label);
@@ -71,4 +71,19 @@ it("names the theme button after the theme it changes to", () => {
   fireEvent.click(screen.getByRole("button", { name: "Tema de noche" }));
   expect(document.documentElement.dataset.theme).toBe("dark");
   expect(screen.getByRole("button", { name: "Tema de día" })).toBeTruthy();
+});
+
+it("changes every text to English, and remembers it", () => {
+  open("#/nlp");
+  fireEvent.click(screen.getByRole("button", { name: "View in English" }));
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/^Applied AI in NLP/);
+  expect(screen.getByRole("button", { name: "Night theme" })).toBeTruthy();
+  expect(document.documentElement.lang).toBe("en");
+  expect(document.title).toContain("translator");
+
+  cleanup();
+  open("#/");
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/^Technical Japanese/);
+  fireEvent.click(screen.getByRole("button", { name: "Ver en español" }));
+  expect(document.documentElement.lang).toBe("es");
 });

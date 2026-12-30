@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useTexts } from "../../i18n/language";
 import { deleteDocument } from "../../services/documentService";
 import { ApiError, errorMessage } from "../../services/httpClient";
 import ErrorMessage from "./ErrorMessage";
@@ -9,6 +10,8 @@ interface Props {
 }
 
 export default function DeleteButton({ document, onDeleted }: Props) {
+  const { remove } = useTexts();
+
   const dialog = useRef<HTMLDialogElement>(null);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
@@ -38,21 +41,18 @@ export default function DeleteButton({ document, onDeleted }: Props) {
   return (
     <>
       <button className="danger" onClick={open}>
-        Borrar texto procesado
+        {remove.button}
       </button>
-      <dialog ref={dialog} aria-label="Confirmar borrado">
-        <h2>¿Borrar «{document.filename}»?</h2>
-        <p>
-          Se eliminarán el archivo original, la traducción, el glosario y la memoria de este texto.
-          No se puede deshacer.
-        </p>
+      <dialog ref={dialog} aria-label={remove.dialog}>
+        <h2>{remove.question(document.filename)}</h2>
+        <p>{remove.explanation}</p>
         {error && <ErrorMessage text={error} />}
         <div className="actions">
           <button className="secondary" autoFocus onClick={() => dialog.current?.close()}>
-            Cancelar
+            {remove.cancel}
           </button>
           <button className="danger" disabled={deleting} onClick={confirm}>
-            {deleting ? "Borrando…" : "Borrar"}
+            {deleting ? remove.deleting : remove.confirm}
           </button>
         </div>
       </dialog>

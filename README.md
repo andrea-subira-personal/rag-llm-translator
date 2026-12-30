@@ -75,6 +75,9 @@ los archivos que hayas descargado.
 Para modificar la interfaz o el BFF con recarga automática, usa `npm run dev` y abre
 <http://localhost:5173>.
 
+La interfaz se puede ver en español o en inglés, con el botón «EN» / «ES» de la cabecera. Solo cambian
+sus textos: la traducción es siempre del japonés al español.
+
 ## Uso desde la terminal
 
 **1. Traducir** un PDF con texto, Word (`.docx`), Excel (`.xlsx`) o `.txt`:
@@ -167,7 +170,8 @@ bff/src/
   types/            tipos de la API, generados automáticamente
 frontend/src/
   app/              componente raíz
-  content/          textos de «About Us» y del ensayo de NLP, en HTML
+  content/          textos de «About Us» y del ensayo de NLP, en HTML, uno por idioma
+  i18n/             textos de la interfaz en español e inglés
   pages/            una por pantalla: solo combina funcionalidades
   features/         una carpeta por funcionalidad, con sus componentes y estilos
   services/         peticiones al BFF, una por responsabilidad
@@ -207,6 +211,9 @@ npm run build
 
 GitHub Actions ejecuta lo mismo en cada subida. Ninguna necesita Ollama, así que comprueban el
 código, no la calidad de las traducciones.
+
+Por privacidad y derechos de autor, todos los textos de prueba proceden de documentos generados con IA;
+el repositorio no incluye documentos de terceros.
 
 Si cambias lo que devuelve la API, actualiza los tipos:
 

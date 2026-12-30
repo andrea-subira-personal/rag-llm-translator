@@ -69,9 +69,15 @@ How AS-TRA translates from Japanese to Spanish, and why.
 ## 010 - Checks written in code, with one retry
 - **Context:** "80°C以上" (80 or more) can become "supera los 80 °C", even with the grammar rule in
   the prompt.
-- **Decision:** check numbers, inclusive limits, glossary use and leftover Japanese in code. On
-  failure, retry once with the problem described; if it persists, warn the user.
-- **Known limitation:** false alarms are possible, e.g. a number written in words.
+- **Decision:** check figures, glossary use and leftover Japanese in code. On failure, retry once with
+  the problem described; if it persists, warn the user.
+- **Figures:** compared as quantities, with their value, unit and limit. Each language has its own
+  notation: 1.500 is one and a half in Japanese and 1500 in Spanish. The first version removed points
+  and commas, so it accepted 15 for 1.5.
+- **Tolerance:** a unit or a limit that is not recognised raises no warning. Too many false alarms would
+  cause useless retries, and people would stop reading them.
+- **Known limitations:** not detected: swapped figures with the same unit, a figure attached to another
+  part, a limit that disappears, a lost minus sign, and compound units such as mm/s.
 
 ## 011 - Notes about what the translation assumes
 - **Context:** Japanese often omits the subject, the gender or the scope of an expression. When one

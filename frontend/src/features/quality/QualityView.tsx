@@ -1,5 +1,6 @@
 import type { FinishedDocument } from "@as-tra/bff/contract";
 import { useCallback, useState } from "react";
+import { useTexts } from "../../i18n/language";
 import { resumeDocument } from "../../services/documentService";
 import { errorMessage } from "../../services/httpClient";
 import { getReport } from "../../services/qualityService";
@@ -18,6 +19,8 @@ interface Props {
 }
 
 export default function QualityView({ document, onAnalysisStarted }: Props) {
+  const { quality, loading } = useTexts();
+
   const load = useCallback(() => getReport(document.id), [document.id]);
   const { data: report, error } = usePolling(load, never);
   const [startError, setStartError] = useState("");
@@ -32,22 +35,20 @@ export default function QualityView({ document, onAnalysisStarted }: Props) {
   }
 
   if (error) return <ErrorMessage text={error.message} />;
-  if (!report) return <p className="muted">Cargando…</p>;
+  if (!report) return <p className="muted">{loading}</p>;
 
   return (
     <div className="quality">
-      <p className="muted">
-        Indica por dónde empezar a revisar. No garantiza que el resto sea correcto.
-      </p>
+      <p className="muted">{quality.summary}</p>
       <SegmentsToReview segments={report.segments} />
       <TermResults results={report.terms} />
       {report.consistency ? (
         <ConsistencyTable consistency={report.consistency} />
       ) : (
         <section>
-          <h3>Términos con varias traducciones</h3>
-          <p className="muted">Este texto todavía no se ha analizado.</p>
-          <button onClick={analyse}>Analizar</button>
+          <h3>{quality.variants}</h3>
+          <p className="muted">{quality.notAnalysed}</p>
+          <button onClick={analyse}>{quality.analyse}</button>
           {startError && <ErrorMessage text={startError} />}
         </section>
       )}

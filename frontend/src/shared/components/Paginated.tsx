@@ -1,4 +1,5 @@
 import { type ReactNode, useRef, useState } from "react";
+import { useTexts } from "../../i18n/language";
 import "./paginated.css";
 
 export interface PageSizes {
@@ -25,12 +26,9 @@ interface Props<T> {
 }
 
 /** Shows a list in pages. The chosen size is kept in the browser. */
-export default function Paginated<T>({
-  items,
-  sizes = ENTRY_SIZES,
-  itemName = "Entradas",
-  children,
-}: Props<T>) {
+export default function Paginated<T>({ items, sizes = ENTRY_SIZES, itemName, children }: Props<T>) {
+  const { pages, of } = useTexts();
+
   const top = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState(() => savedSize(sizes));
   const [selectedPage, setPage] = useState(0);
@@ -56,9 +54,9 @@ export default function Paginated<T>({
     <div ref={top} className="paginated">
       {children(items.slice(start, end), start)}
       {items.length > sizes.options[0] && (
-        <div className="pagination" role="group" aria-label="Paginación">
+        <div className="pagination" role="group" aria-label={pages.label}>
           <label>
-            {itemName} por página
+            {pages.perPage(itemName ?? pages.itemName)}
             <select value={size} onChange={(event) => changeSize(Number(event.target.value))}>
               {sizes.options.map((option) => (
                 <option key={option}>{option}</option>
@@ -66,18 +64,18 @@ export default function Paginated<T>({
             </select>
           </label>
           <span className="muted" role="status">
-            {start + 1}–{end} de {items.length}
+            {start + 1}–{end} {of} {items.length}
           </span>
           <div className="actions">
             <button className="secondary" disabled={page === 0} onClick={() => goTo(page - 1)}>
-              Anterior
+              {pages.previous}
             </button>
             <button
               className="secondary"
               disabled={page >= pageCount - 1}
               onClick={() => goTo(page + 1)}
             >
-              Siguiente
+              {pages.next}
             </button>
           </div>
         </div>

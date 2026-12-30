@@ -1,5 +1,6 @@
 import type { ReviewDocument, VocabularyEntry } from "@as-tra/bff/contract";
 import { useState } from "react";
+import { useTexts } from "../../i18n/language";
 import { type FixedTerms, saveTerms, translateWithTerms } from "../../services/glossaryService";
 import { errorMessage } from "../../services/httpClient";
 import ErrorMessage from "../../shared/components/ErrorMessage";
@@ -20,12 +21,10 @@ function selectTerms(glossary: VocabularyEntry[]): VocabularyEntry[] {
     .sort((a, b) => b.count - a.count);
 }
 
-function translateLabel(fixedCount: number): string {
-  if (fixedCount === 0) return "Traducir sin fijar términos";
-  return `Traducir con ${fixedCount} ${fixedCount === 1 ? "término fijado" : "términos fijados"}`;
-}
-
 export default function TermReview({ document, onStarted }: Props) {
+  const texts = useTexts();
+  const t = texts.terms;
+
   const [terms, setTerms] = useState(() => selectTerms(document.glossary));
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [busy, setBusy] = useState(false);
@@ -59,20 +58,16 @@ export default function TermReview({ document, onStarted }: Props) {
 
   return (
     <section className="review">
-      <h2>Revisa los términos antes de traducir</h2>
-      <p className="muted">
-        Marca los que deban traducirse siempre igual y corrige su traducción si hace falta. Conviene
-        fijar términos técnicos, no palabras corrientes. Los verbos están en su forma de
-        diccionario: escribe su traducción en infinitivo. Primero aparecen los más repetidos.
-      </p>
+      <h2>{t.title}</h2>
+      <p className="muted">{t.explanation}</p>
       <div className="panel scroll">
         <table>
           <thead>
             <tr>
-              <th>Fijar</th>
-              <th>Término</th>
-              <th>Traducción</th>
-              <th>Veces</th>
+              <th>{t.fix}</th>
+              <th>{texts.term}</th>
+              <th>{t.translation}</th>
+              <th>{texts.times}</th>
             </tr>
           </thead>
           <tbody>
@@ -88,25 +83,25 @@ export default function TermReview({ document, onStarted }: Props) {
       </div>
       {visible < terms.length && (
         <button className="secondary" onClick={() => setVisible(visible + PAGE_SIZE)}>
-          Mostrar más ({terms.length - visible})
+          {t.showMore(terms.length - visible)}
         </button>
       )}
       {error && <ErrorMessage text={error} />}
       {saved && (
         <p className="muted" role="status">
-          Cambios guardados. Puedes seguir más tarde.
+          {t.saved}
         </p>
       )}
       <div className="actions sticky">
         <button disabled={busy} onClick={() => submit(translateWithTerms, onStarted)}>
-          {translateLabel(fixed.length)}
+          {t.translate(fixed.length)}
         </button>
         <button
           className="secondary"
           disabled={busy}
           onClick={() => submit(saveTerms, () => setSaved(true))}
         >
-          Guardar y seguir luego
+          {t.save}
         </button>
       </div>
     </section>

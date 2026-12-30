@@ -1,5 +1,10 @@
-import aboutHtml from "../content/about.html?raw";
-import nlpHtml from "../content/nlp.html?raw";
+import { useLayoutEffect } from "react";
+import aboutEn from "../content/en/about.html?raw";
+import nlpEn from "../content/en/nlp.html?raw";
+import aboutEs from "../content/es/about.html?raw";
+import nlpEs from "../content/es/nlp.html?raw";
+import { useLanguage, useTexts } from "../i18n/language";
+import LanguageProvider from "../i18n/LanguageProvider";
 import ContentPage from "../pages/ContentPage";
 import DocumentPage from "../pages/DocumentPage";
 import HomePage from "../pages/HomePage";
@@ -9,22 +14,37 @@ import SiteHeader from "./SiteHeader";
 import SiteMenu from "./SiteMenu";
 import "./site.css";
 
+const CONTENT = {
+  es: { about: aboutEs, nlp: nlpEs },
+  en: { about: aboutEn, nlp: nlpEn },
+};
+
 /** The keys create a new page each time, instead of reusing the state of the previous one. */
 function Page({ route }: { route: Route }) {
+  const { language } = useLanguage();
+
   switch (route.page) {
     case "home":
       return <HomePage />;
     case "document":
       return <DocumentPage key={route.id} id={route.id} section={route.section} />;
     case "about":
-      return <ContentPage key="about" html={aboutHtml} anchor={route.anchor} />;
     case "nlp":
-      return <ContentPage key="nlp" html={nlpHtml} anchor={route.anchor} />;
+      return (
+        <ContentPage key={route.page} html={CONTENT[language][route.page]} anchor={route.anchor} />
+      );
   }
 }
 
-export default function App() {
+function Site() {
   const route = useHashRoute();
+  const { language } = useLanguage();
+  const { siteTitle } = useTexts();
+
+  useLayoutEffect(() => {
+    document.documentElement.lang = language;
+    document.title = siteTitle;
+  }, [language, siteTitle]);
 
   return (
     <>
@@ -35,5 +55,13 @@ export default function App() {
       </main>
       <SiteFooter />
     </>
+  );
+}
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <Site />
+    </LanguageProvider>
   );
 }

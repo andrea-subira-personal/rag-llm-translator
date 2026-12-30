@@ -1,14 +1,9 @@
 import { useEffect, useState } from "react";
 
-export type Section = "traduccion" | "original" | "glosario" | "memoria" | "calidad";
+/** Sections of a document, in the order of their tabs. The addresses are the same in any language. */
+export const SECTIONS = ["traduccion", "original", "glosario", "memoria", "calidad"] as const;
 
-const SECTIONS: string[] = [
-  "traduccion",
-  "original",
-  "glosario",
-  "memoria",
-  "calidad",
-] satisfies Section[];
+export type Section = (typeof SECTIONS)[number];
 
 export type Route =
   | { page: "home" }
@@ -26,7 +21,7 @@ function readRoute(): Route {
   const [, page, first = "", second = ""] = window.location.hash.split("/");
   if (page === "about" || page === "nlp") return { page, anchor: first };
   if (page !== "textos" || !first) return { page: "home" };
-  const section = SECTIONS.includes(second) ? (second as Section) : "traduccion";
+  const section = SECTIONS.find((name) => name === second) ?? "traduccion";
   return { page: "document", id: first, section };
 }
 

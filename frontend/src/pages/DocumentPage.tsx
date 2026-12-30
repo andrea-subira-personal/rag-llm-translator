@@ -1,5 +1,6 @@
 import type { DocumentDetail, FinishedDocument } from "@as-tra/bff/contract";
 import { useCallback } from "react";
+import { useTexts } from "../i18n/language";
 import GlossaryView from "../features/glossary/GlossaryView";
 import TermReview from "../features/glossary/TermReview";
 import MemoryView from "../features/memory/MemoryView";
@@ -12,17 +13,9 @@ import DeleteButton from "../shared/components/DeleteButton";
 import ErrorMessage from "../shared/components/ErrorMessage";
 import FailureNotice from "../shared/components/FailureNotice";
 import ProgressBar from "../shared/components/ProgressBar";
-import { documentHref, type Section } from "../shared/hooks/useHashRoute";
+import { documentHref, type Section, SECTIONS } from "../shared/hooks/useHashRoute";
 import { usePolling } from "../shared/hooks/usePolling";
 import "./DocumentPage.css";
-
-const TABS: { section: Section; label: string }[] = [
-  { section: "traduccion", label: "Traducción" },
-  { section: "original", label: "Texto original" },
-  { section: "glosario", label: "Glosario" },
-  { section: "memoria", label: "Memoria de traducción" },
-  { section: "calidad", label: "Calidad" },
-];
 
 interface Props {
   id: string;
@@ -30,6 +23,8 @@ interface Props {
 }
 
 export default function DocumentPage({ id, section }: Props) {
+  const { documents } = useTexts();
+
   const load = useCallback(() => getDocument(id), [id]);
   const { data: document, error, reload } = usePolling(load, isActive);
   const exists = document && error?.status !== 404;
@@ -37,7 +32,7 @@ export default function DocumentPage({ id, section }: Props) {
   return (
     <>
       <p>
-        <a href="#/">← Todos los textos</a>
+        <a href="#/">← {documents.all}</a>
       </p>
       {error && <ErrorMessage text={error.message} />}
       {exists && (
@@ -68,6 +63,8 @@ interface ContentProps {
 }
 
 function DocumentContent({ document, section, onChanged }: ContentProps) {
+  const { documents, tabs } = useTexts();
+
   switch (document.status) {
     case "queued":
     case "running":
@@ -79,14 +76,14 @@ function DocumentContent({ document, section, onChanged }: ContentProps) {
     case "done":
       return (
         <>
-          <nav className="tabs" aria-label="Secciones del texto">
-            {TABS.map((tab) => (
+          <nav className="tabs" aria-label={documents.sections}>
+            {SECTIONS.map((tab) => (
               <a
-                key={tab.section}
-                href={documentHref(document.id, tab.section)}
-                aria-current={tab.section === section ? "page" : undefined}
+                key={tab}
+                href={documentHref(document.id, tab)}
+                aria-current={tab === section ? "page" : undefined}
               >
-                {tab.label}
+                {tabs[tab]}
               </a>
             ))}
           </nav>

@@ -2,7 +2,7 @@
   font-size: 1.05rem;
   line-height: 1.7;
 }
-.content > :is(h1, h2, p, ul, .references) {
+.content > :is(h1, h2, h3, p, ul, .references) {
   max-width: 72ch;
 }
 .content h1 {
@@ -14,6 +14,10 @@
 .content h2 {
   margin: 52px 0 14px;
   font-size: 1.45rem;
+}
+.content h3 {
+  margin: 32px 0 10px;
+  font-size: 1.12rem;
 }
 .content p,
 .content ul {
