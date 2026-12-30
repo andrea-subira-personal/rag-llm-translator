@@ -1,0 +1,462 @@
+/* Everything is measured in em, so the drawing grows and shrinks with the font size of .scene.
+   The strokes (--hatching) give the shadows the look of a pen drawing. */
+.scene {
+  --red: #d3203c;
+  --dark-red: #a3142c;
+  --ink: #1b1c1f;
+  --paper: #f7f7f8;
+  --hatching: repeating-linear-gradient(
+    118deg,
+    rgb(27 28 31 / 0.55) 0 0.08em,
+    transparent 0.08em 0.42em
+  );
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  font-size: clamp(9px, 1.3vw, 16px);
+  background: linear-gradient(var(--brand) 30%, #484a50);
+}
+.scene div,
+.scene i {
+  position: absolute;
+}
+.day-sky {
+  inset: 0;
+  background: linear-gradient(#6fbdee, #d8effb 85%);
+  opacity: 0;
+}
+.stars {
+  inset: 0 0 35%;
+  mask-image: linear-gradient(to right, transparent 42%, #000 55%); /* not behind the text */
+  background-image:
+    radial-gradient(circle, #fff 0 0.09em, transparent 0.14em),
+    radial-gradient(circle, rgb(255 255 255 / 0.6) 0 0.07em, transparent 0.12em),
+    radial-gradient(circle, rgb(255 255 255 / 0.4) 0 0.06em, transparent 0.1em);
+  background-size:
+    17em 13em,
+    11em 9em,
+    7em 8em;
+  background-position:
+    3em 1em,
+    6em 5em,
+    1em 3em;
+}
+.island {
+  right: 0;
+  bottom: 0;
+  width: 40em;
+  height: 34em;
+}
+
+.sun {
+  left: 3.6em;
+  bottom: 20.4em;
+  width: 6.2em;
+  height: 6.2em;
+  border: 0.9em solid transparent;
+  border-radius: 50%;
+  background: linear-gradient(100deg, #ffd24d 60%, #f9b826 60%) padding-box;
+  opacity: 0;
+}
+.sun::before {
+  content: "";
+  position: absolute;
+  inset: -2.1em;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#ffd24d 0 9deg, transparent 9deg 30deg);
+  mask-image: radial-gradient(circle, transparent 2.9em, #000 2.95em);
+  animation: turn 60s linear infinite;
+}
+.moon {
+  left: 4em;
+  bottom: 21em;
+  width: 5.4em;
+  height: 5.4em;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 38%, #c9cace 0 0.5em, transparent 0.55em),
+    radial-gradient(circle at 58% 66%, #c9cace 0 0.75em, transparent 0.8em),
+    radial-gradient(circle at 64% 26%, #d5d6d9 0 0.35em, transparent 0.4em), var(--paper);
+}
+.moon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--hatching);
+  mask-image: linear-gradient(100deg, transparent 52%, #000 54%);
+}
+.cloud {
+  width: 9em;
+  height: 1.5em;
+  border-radius: 1.5em;
+  background: #56585f;
+}
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  border-radius: 50% 50% 0 0;
+  background: inherit;
+}
+.cloud::before {
+  left: 1.6em;
+  width: 3.4em;
+  height: 2.7em;
+}
+.cloud::after {
+  left: 4.2em;
+  width: 2.9em;
+  height: 2.1em;
+}
+.cloud-near {
+  left: 0;
+  bottom: 20em;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.cloud-far {
+  left: 28em;
+  bottom: 27.5em;
+  background: #484a50;
+  transform: scale(0.8);
+}
+.gull {
+  left: 12em;
+  bottom: 19em;
+  width: 1.3em;
+  height: 0.7em;
+  border-top: 0.16em solid #fff;
+  border-radius: 50%;
+  transform: rotate(18deg);
+}
+.gull::after {
+  content: "";
+  position: absolute;
+  left: 1.1em;
+  top: -0.52em;
+  width: 1.3em;
+  height: 0.7em;
+  border-top: 0.16em solid #fff;
+  border-radius: 50%;
+  transform: rotate(-38deg);
+}
+.gull-far {
+  left: 9.6em;
+  bottom: 17.2em;
+  scale: 0.65;
+}
+
+.beam {
+  bottom: 21.6em;
+  width: 27em;
+  height: 9em;
+  animation: sweep 9s ease-in-out infinite alternate;
+}
+.beam-left {
+  right: 20em;
+  background: linear-gradient(to left, rgb(255 255 255 / 0.6), transparent 92%);
+  clip-path: polygon(100% 45%, 100% 55%, 0 100%, 0 12%);
+  transform-origin: 100% 50%;
+}
+.beam-right {
+  left: 20em;
+  background: linear-gradient(to right, rgb(255 255 255 / 0.6), transparent 92%);
+  clip-path: polygon(0 45%, 0 55%, 100% 88%, 100% 0);
+  transform-origin: 0 50%;
+}
+.tower {
+  left: 16.8em;
+  bottom: 9em;
+  width: 6.4em;
+  height: 15.2em;
+  background: linear-gradient(
+    var(--red) 0 20%,
+    var(--paper) 20% 40%,
+    var(--red) 40% 60%,
+    var(--paper) 60% 80%,
+    var(--red) 80%
+  );
+  clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+}
+.tower::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--hatching);
+  mask-image: linear-gradient(94deg, transparent 58%, #000 60%);
+}
+.window {
+  left: 2.5em;
+  top: 4em;
+  width: 0.95em;
+  height: 1.45em;
+  border: 0.14em solid var(--ink);
+  border-radius: 0.5em 0.5em 0 0;
+  background: #63656c;
+}
+.window-low {
+  top: 9.6em;
+}
+.door {
+  left: 2.3em;
+  bottom: 0;
+  width: 1.7em;
+  height: 2.4em;
+  border-radius: 0.85em 0.85em 0 0;
+  background: var(--ink);
+}
+.railing {
+  left: 16.9em;
+  bottom: 24.1em;
+  width: 6.2em;
+  height: 1.3em;
+  border-top: 0.14em solid var(--paper);
+  border-bottom: 0.5em solid var(--paper);
+  background: repeating-linear-gradient(90deg, var(--paper) 0 0.11em, transparent 0.11em 0.76em);
+}
+.lantern {
+  left: 18.4em;
+  bottom: 24.6em;
+  width: 3.2em;
+  height: 3em;
+  border: 0.18em solid var(--ink);
+  background:
+    linear-gradient(90deg, transparent 47%, var(--ink) 47% 53%, transparent 53%),
+    radial-gradient(circle, #fff 35%, #dcdde1);
+}
+.dome {
+  left: 17.8em;
+  bottom: 27.5em;
+  width: 4.4em;
+  height: 2.1em;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: linear-gradient(90deg, var(--red) 60%, var(--dark-red) 60%);
+}
+.dome::before {
+  content: "";
+  position: absolute;
+  left: 1.95em;
+  bottom: 2em;
+  width: 0.5em;
+  height: 1.3em;
+  border-radius: 0.3em 0.3em 0 0;
+  background: var(--paper);
+}
+
+.cottage {
+  left: 25.4em;
+  bottom: 8.3em;
+  width: 7.4em;
+  height: 3.7em;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 1.1em 1.1em / 1.2em 1.2em no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 5.1em 1.1em / 1.2em 1.2em no-repeat,
+    linear-gradient(var(--dark-red), var(--dark-red)) 3em 1.3em / 1.4em 2.4em no-repeat,
+    var(--paper);
+}
+.roof {
+  left: -0.7em;
+  bottom: 3.6em;
+  width: 8.8em;
+  height: 2.5em;
+  background: var(--hatching), var(--red);
+  clip-path: polygon(16% 0, 84% 0, 100% 100%, 0 100%);
+}
+.chimney {
+  left: 5em;
+  bottom: 5em;
+  width: 1em;
+  height: 2.4em;
+  border-top: 0.35em solid var(--paper);
+  background: var(--dark-red);
+}
+.cliff {
+  left: 11em;
+  bottom: 0;
+  width: 34em;
+  height: 9.6em;
+  background:
+    linear-gradient(104deg, transparent 0 34%, rgb(27 28 31 / 0.35) 34% 47%, transparent 47%),
+    linear-gradient(76deg, transparent 0 60%, rgb(27 28 31 / 0.3) 60% 76%, transparent 76%),
+    var(--hatching), linear-gradient(#8b8d95 0 12%, #6a6c74 12%);
+  clip-path: polygon(
+    0 100%,
+    4% 62%,
+    9% 55%,
+    11% 26%,
+    16% 6%,
+    30% 3%,
+    46% 9%,
+    66% 11%,
+    82% 5%,
+    100% 0,
+    100% 100%
+  );
+}
+
+.boat {
+  left: 0.5em;
+  bottom: 4.2em;
+  width: 7em;
+  height: 7.4em;
+  transform-origin: 50% 100%;
+  animation: rock 5s ease-in-out infinite alternate;
+}
+.hull {
+  left: 0;
+  bottom: 0;
+  width: 7em;
+  height: 1.7em;
+  border-top: 0.3em solid var(--paper);
+  background: var(--hatching), var(--red);
+  clip-path: polygon(0 0, 100% 0, 82% 100%, 15% 100%);
+}
+.sail {
+  left: 3.3em;
+  bottom: 2em;
+  width: 3.1em;
+  height: 5.2em;
+  background: linear-gradient(97deg, var(--paper) 50%, #cfd0d4 50%);
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+.sail-small {
+  left: 0.8em;
+  width: 2.2em;
+  height: 4.1em;
+  background: #e4e5e8;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+/* Repeated hollows: the sharp points between them are the crests */
+.wave {
+  inset-inline: -8em;
+  background: radial-gradient(ellipse 58% 1.5em at 50% 0, transparent 97%, var(--sea) 100%);
+  animation: flow 14s linear infinite;
+}
+.wave-far {
+  --sea: #55575e;
+  bottom: 1em;
+  height: 4.4em;
+  background-size: 6em 100%;
+  animation-duration: 22s;
+}
+.wave-middle {
+  --sea: #3f4147;
+  bottom: 0;
+  height: 3.9em;
+  background-size: 7em 100%;
+  animation-direction: reverse;
+  animation-duration: 18s;
+}
+.wave-near {
+  --sea: var(--menu);
+  bottom: 0;
+  height: 2.4em;
+  background-size: 8em 100%;
+}
+
+/* By day. What appears and disappears uses opacity, so that one sky fades into the other */
+.day-sky,
+.stars,
+.sun,
+.moon,
+.lantern::after {
+  transition: opacity 0.9s;
+}
+.lantern::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #9fb4c2 47%, var(--ink) 47% 53%, #869dac 53%);
+  opacity: 0;
+}
+:root[data-theme="light"] .scene {
+  .day-sky,
+  .sun,
+  .lantern::after {
+    opacity: 1;
+  }
+  .stars,
+  .moon,
+  .beam {
+    opacity: 0;
+  }
+  .cloud {
+    background: #fff;
+  }
+  .gull,
+  .gull::after {
+    border-top-color: var(--ink);
+  }
+  .railing {
+    border-color: #3f4147;
+    background: repeating-linear-gradient(90deg, #3f4147 0 0.11em, transparent 0.11em 0.76em);
+  }
+  .cliff {
+    background:
+      linear-gradient(104deg, transparent 0 34%, rgb(27 28 31 / 0.22) 34% 47%, transparent 47%),
+      linear-gradient(76deg, transparent 0 60%, rgb(27 28 31 / 0.2) 60% 76%, transparent 76%),
+      var(--hatching), linear-gradient(#7fb069 0 16%, #a3a5ac 16%);
+  }
+  .wave-far {
+    --sea: #5fadda;
+  }
+  .wave-middle {
+    --sea: #2f82b8;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes flow {
+  to {
+    transform: translateX(8em);
+  }
+}
+.wave-far {
+  animation-name: flow-far;
+}
+.wave-middle {
+  animation-name: flow-middle;
+}
+@keyframes flow-far {
+  to {
+    transform: translateX(6em);
+  }
+}
+@keyframes flow-middle {
+  to {
+    transform: translateX(7em);
+  }
+}
+@keyframes sweep {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@keyframes rock {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg) translateY(0.3em);
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateX(3em);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene *,
+  .scene *::before {
+    animation: none !important;
+  }
+}

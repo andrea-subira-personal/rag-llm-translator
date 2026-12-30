@@ -1,0 +1,21 @@
+import type { Route } from "../shared/hooks/useHashRoute";
+
+const LINKS: { page: Route["page"]; href: string; label: string }[] = [
+  { page: "home", href: "#/", label: "Home" },
+  { page: "about", href: "#/about", label: "About Us" },
+  { page: "nlp", href: "#/nlp", label: "NLP-related considerations" },
+];
+
+export default function SiteMenu({ current }: { current: Route["page"] }) {
+  return (
+    <nav className="site-menu" aria-label="Principal">
+      <div className="site-width">
+        {LINKS.map(({ page, href, label }) => (
+          <a key={page} href={href} lang="en" aria-current={page === current ? "page" : undefined}>
+            {label}
+          </a>
+        ))}
+      </div>
+    </nav>
+  );
+}

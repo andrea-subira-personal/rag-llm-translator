@@ -1,6 +1,9 @@
 import { type DragEvent, useState } from "react";
 import { ACCEPTED_FORMATS } from "../../services/uploadService";
 
+/** The banner also opens the file picker of this input. */
+export const FILE_INPUT_ID = "document-file";
+
 interface Props {
   uploading: boolean;
   onFile: (file: File) => void;
@@ -31,6 +34,7 @@ export default function DropZone({ uploading, onFile }: Props) {
       onDrop={handleDrop}
     >
       <input
+        id={FILE_INPUT_ID}
         type="file"
         accept={ACCEPTED_FORMATS}
         disabled={uploading}

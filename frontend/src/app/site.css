@@ -1,0 +1,162 @@
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+main {
+  flex: 1;
+}
+.site-width {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.site-header,
+.site-footer {
+  color: #fff;
+  background: var(--brand);
+}
+.site-header {
+  --closing: 3s;
+  position: relative;
+}
+.site-bar {
+  position: relative; /* above the drawing, as the hero */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 12px;
+  transition: color 1s calc(var(--closing) - 1s);
+}
+.brand {
+  font-family: var(--title-font);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The row goes from the height of its content to zero. Closing is slow, so that it can be seen,
+   and opening is faster because someone is waiting for the page */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-rows: 0fr;
+  overflow: hidden; /* here and not in the clip, whose row is shorter than this while it moves */
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--closing) ease-in-out,
+    visibility 0s var(--closing);
+}
+.open .hero {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 1.5s ease-in-out;
+}
+.hero-clip {
+  min-height: 0;
+}
+.hero-text {
+  padding-bottom: clamp(110px, 13vw, 170px);
+}
+/* The drawing fades at the end, and leaves the dark bar of the other pages */
+.site-header .scene {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 1s calc(var(--closing) - 1s),
+    visibility 0s var(--closing);
+}
+.site-header.open .scene {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.5s;
+}
+.open .site-bar {
+  transition: color 0.5s;
+}
+:root[data-theme="light"] :is(.open .site-bar, .hero h1, .hero p) {
+  color: #26282c;
+}
+.hero h1 {
+  max-width: 11em;
+  margin: clamp(36px, 6vw, 72px) 0 16px;
+  font-size: clamp(1.9rem, 4.2vw, 2.9rem);
+  font-weight: 800;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.hero p {
+  max-width: 27em;
+  margin-bottom: 24px;
+  font-size: 1.08rem;
+  color: #e6e6e9;
+}
+.call-to-action {
+  padding: 12px 22px;
+  color: #fff;
+  background: #c4122f;
+  border-color: #c4122f;
+}
+.call-to-action:hover {
+  background: #a90f28;
+}
+@media (max-width: 760px) {
+  .hero-text {
+    padding-bottom: 330px;
+  }
+  .scene .stars {
+    display: none;
+  }
+}
+.site-header :focus-visible,
+.site-footer :focus-visible {
+  outline-color: currentcolor; /* the banner is light by day */
+}
+.site-menu {
+  background: var(--menu);
+}
+.site-menu .site-width {
+  display: flex;
+  flex-wrap: wrap;
+  padding-left: 2px; /* the text of the first link starts where the page does */
+}
+.site-menu a {
+  padding: 13px 18px;
+  font-family: var(--title-font);
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+}
+.site-menu a:hover {
+  background: rgb(0 0 0 / 0.18);
+}
+.site-menu a[aria-current] {
+  color: #c4122f;
+  background: #fff;
+}
+.site-menu :focus-visible {
+  outline-color: var(--brand);
+  outline-offset: -4px;
+}
+.site-footer .site-width {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-block: 20px;
+}
+.site-footer a {
+  color: inherit;
+}
+.site-footer a + a {
+  margin-left: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .site-header * {
+    transition: none !important;
+  }
+}

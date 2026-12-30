@@ -10,13 +10,15 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@fontsource-variable/montserrat": "^6.0.1",
+    "@fontsource-variable/roboto": "^6.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@as-tra/bff": "0.1.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
-    "@as-tra/bff": "0.1.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",

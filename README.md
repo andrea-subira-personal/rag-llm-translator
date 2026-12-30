@@ -167,6 +167,7 @@ bff/src/
   types/            tipos de la API, generados automáticamente
 frontend/src/
   app/              componente raíz
+  content/          textos de «About Us» y del ensayo de NLP, en HTML
   pages/            una por pantalla: solo combina funcionalidades
   features/         una carpeta por funcionalidad, con sus componentes y estilos
   services/         peticiones al BFF, una por responsabilidad

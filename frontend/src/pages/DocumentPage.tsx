@@ -43,7 +43,7 @@ export default function DocumentPage({ id, section }: Props) {
       {exists && (
         <>
           <div className="title">
-            <h2>{document.filename}</h2>
+            <h1>{document.filename}</h1>
             <div className="actions">
               {document.status === "done" && <TranslationActions id={id} />}
               <DeleteButton
@@ -79,7 +79,7 @@ function DocumentContent({ document, section, onChanged }: ContentProps) {
     case "done":
       return (
         <>
-          <nav aria-label="Secciones del texto">
+          <nav className="tabs" aria-label="Secciones del texto">
             {TABS.map((tab) => (
               <a
                 key={tab.section}

@@ -10,22 +10,27 @@ const SECTIONS: string[] = [
   "calidad",
 ] satisfies Section[];
 
-interface DocumentRoute {
-  id: string;
-  section: Section;
-}
+export type Route =
+  | { page: "home" }
+  | { page: "document"; id: string; section: Section }
+  | { page: "about" | "nlp"; anchor: string };
 
 export const documentHref = (id: string, section: Section = "traduccion") =>
   `#/textos/${id}/${section}`;
 
-/** "#/textos/<id>/<section>" opens a document. Anything else is the home page. */
-function readRoute(): DocumentRoute | null {
-  const [, page, id, section = ""] = window.location.hash.split("/");
-  if (page !== "textos" || !id) return null;
-  return { id, section: SECTIONS.includes(section) ? (section as Section) : "traduccion" };
+/**
+ * "#/textos/<id>/<section>" opens a document, and "#/about" or "#/nlp/<anchor>" a page of the
+ * site. Anything else is the home page.
+ */
+function readRoute(): Route {
+  const [, page, first = "", second = ""] = window.location.hash.split("/");
+  if (page === "about" || page === "nlp") return { page, anchor: first };
+  if (page !== "textos" || !first) return { page: "home" };
+  const section = SECTIONS.includes(second) ? (second as Section) : "traduccion";
+  return { page: "document", id: first, section };
 }
 
-export function useHashRoute(): DocumentRoute | null {
+export function useHashRoute(): Route {
   const [route, setRoute] = useState(readRoute);
 
   useEffect(() => {

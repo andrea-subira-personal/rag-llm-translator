@@ -1,0 +1,117 @@
+.content {
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+.content > :is(h1, h2, p, ul, .references) {
+  max-width: 72ch;
+}
+.content h1 {
+  font-size: clamp(1.7rem, 4.5vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.content h2 {
+  margin: 52px 0 14px;
+  font-size: 1.45rem;
+}
+.content p,
+.content ul {
+  margin: 0 0 18px;
+}
+.content li + li {
+  margin-top: 8px;
+}
+.content [id] {
+  scroll-margin-top: 20px;
+}
+.content .lead {
+  margin: 18px 0 32px;
+  font-size: 1.22rem;
+  color: var(--muted);
+}
+.content .scroll {
+  margin: 0 0 22px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border-radius: 10px;
+}
+.content figure {
+  margin: 28px 0;
+}
+.content figcaption,
+.content .caption {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.content .steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.content .steps li {
+  margin: 0;
+  padding: 16px 18px;
+  line-height: 1.5;
+  color: #fff;
+  background: #3f4147;
+  border-radius: 10px;
+}
+.content .steps li:last-child {
+  background: #c4122f;
+}
+.content .steps strong {
+  display: block;
+  font-family: var(--title-font);
+}
+.content pre {
+  margin: 0 0 10px;
+  padding: 18px 20px;
+  overflow-x: auto;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: #f1f1f3;
+  background: #2b2d31;
+  border-radius: 10px;
+}
+.content code {
+  font-family: Consolas, "Yu Gothic UI", Meiryo, monospace;
+}
+.bars > p {
+  margin: 18px 0 8px;
+  font-weight: 600;
+}
+.bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 9px 14px;
+  color: #fff;
+  background: linear-gradient(to right, #63656c var(--value), #45474d var(--value));
+  border-radius: 6px;
+}
+.bar.with {
+  background: #c4122f;
+}
+.content .callout {
+  padding: 18px 20px;
+  background: var(--surface);
+  border-radius: 10px;
+}
+.references {
+  padding-left: 20px;
+  font-size: 0.97rem;
+  overflow-wrap: anywhere;
+}
