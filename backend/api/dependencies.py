@@ -4,7 +4,8 @@ from copy import copy
 from secrets import compare_digest
 from typing import Annotated
 
-from fastapi import Depends, Header, HTTPException, Request
+from fastapi import Depends, HTTPException, Request
+from fastapi.security import APIKeyHeader
 
 from backend.core import config
 from backend.core.models import Document
@@ -12,9 +13,17 @@ from backend.repositories.document_repository import DocumentRepository
 from backend.services.processing_service import ProcessingService
 from backend.services.upload_service import UploadService
 
+# Declared as a security scheme so that /docs shows the "Authorize" button
+internal_key = APIKeyHeader(
+    name="X-Internal-Key",
+    scheme_name="InternalKey",
+    description="Valor de INTERNAL_API_KEY en el archivo .env",
+    auto_error=False,
+)
 
-def require_bff(x_internal_key: Annotated[str, Header(include_in_schema=False)] = "") -> None:
-    if not compare_digest(x_internal_key.encode(), config.INTERNAL_API_KEY.encode()):
+
+def require_bff(key: Annotated[str | None, Depends(internal_key)]) -> None:
+    if not compare_digest((key or "").encode(), config.INTERNAL_API_KEY.encode()):
         raise HTTPException(401, "Esta API solo acepta peticiones del BFF.")
 
 

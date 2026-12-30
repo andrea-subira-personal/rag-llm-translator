@@ -251,3 +251,9 @@ def test_other_hosts_are_refused(start):
 def test_typescript_types_are_generated_from_the_current_api():
     """If it fails, run: npm run types"""
     assert SCHEMA_PATH.read_text(encoding="utf-8") == current_schema()
+
+
+def test_docs_can_send_the_internal_key():
+    schema = app_module.app.openapi()
+    assert schema["components"]["securitySchemes"]["InternalKey"]["name"] == "X-Internal-Key"
+    assert all("security" in route for path in schema["paths"].values() for route in path.values())

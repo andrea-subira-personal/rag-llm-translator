@@ -224,6 +224,10 @@ npm run types
 Más información: [brief](docs/brief.md), [decisiones de traducción](docs/decisions.md) y
 [resultados](docs/eval-notes.md).
 
+Para probar los endpoints a mano, arranca la aplicación y abre `http://127.0.0.1:8000/docs`. Pulsa
+**Authorize** y pega el valor de `INTERNAL_API_KEY` que hay en `.env`. Las peticiones actúan sobre tus
+documentos reales, también las que borran.
+
 ## Licencia
 
 [MIT](LICENSE)

@@ -26,18 +26,13 @@
                 }
               }
             }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
           }
-        }
+        },
+        "security": [
+          {
+            "InternalKey": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -76,7 +71,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "InternalKey": []
+          }
+        ]
       }
     },
     "/documents/{document_id}": {
@@ -86,6 +86,11 @@
         ],
         "summary": "Read Document",
         "operationId": "read_document_documents__document_id__get",
+        "security": [
+          {
+            "InternalKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "document_id",
@@ -147,6 +152,11 @@
         ],
         "summary": "Delete Document",
         "operationId": "delete_document_documents__document_id__delete",
+        "security": [
+          {
+            "InternalKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "document_id",
@@ -182,6 +192,11 @@
         ],
         "summary": "Review Terms",
         "operationId": "review_terms_documents__document_id__terms_put",
+        "security": [
+          {
+            "InternalKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "document_id",
@@ -234,6 +249,11 @@
         ],
         "summary": "Resume Document",
         "operationId": "resume_document_documents__document_id__resume_post",
+        "security": [
+          {
+            "InternalKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "document_id",
@@ -276,6 +296,11 @@
         ],
         "summary": "Quality Report",
         "operationId": "quality_report_documents__document_id__report_get",
+        "security": [
+          {
+            "InternalKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "document_id",
@@ -318,6 +343,11 @@
         ],
         "summary": "Download",
         "operationId": "download_documents__document_id__files__kind__get",
+        "security": [
+          {
+            "InternalKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "kind",
@@ -362,6 +392,11 @@
         ],
         "summary": "Print Document",
         "operationId": "print_document_documents__document_id__print_get",
+        "security": [
+          {
+            "InternalKey": []
+          }
+        ],
         "parameters": [
           {
             "name": "document_id",
@@ -1101,6 +1136,14 @@
           "verb_forms"
         ],
         "title": "VocabularyEntry"
+      }
+    },
+    "securitySchemes": {
+      "InternalKey": {
+        "type": "apiKey",
+        "description": "Valor de INTERNAL_API_KEY en el archivo .env",
+        "in": "header",
+        "name": "X-Internal-Key"
       }
     }
   }
