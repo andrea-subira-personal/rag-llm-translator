@@ -1,36 +1,36 @@
 # AS-TRA
 
-**Traductor local de japonés a español** para documentos técnicos y laborales. Usa un modelo de
-lenguaje que funciona en tu propio equipo: ningún documento sale de él.
+[Español](README.es.md)
 
-*AS-TRA is a local-first Japanese → Spanish translator for technical documents. It combines
-retrieval (RAG), automatic checks and human review, and runs entirely on your own computer.*
+**A local Japanese → Spanish translator** for technical and work documents. It uses a language model
+that runs on your own computer: no document ever leaves it.
 
-![Un manual traducido en la aplicación](docs/images/translation.jpg)
+![A manual translated in the application](docs/images/translation.jpg)
 
-## Qué resuelve
+## What it solves
 
-Un modelo de lenguaje traduce bien frases sueltas, pero en un documento técnico cambia de término a
-mitad de texto, confunde límites («80 °C o más» no es «más de 80 °C») y se equivoca sin avisar. Aquí:
+A language model translates single sentences well, but in a technical document it changes terms
+halfway through, confuses limits ("80 °C or more" is not "more than 80 °C") and makes mistakes without
+warning. AS-TRA:
 
-- **Recupera contexto para cada fragmento** (RAG): términos fijados, reglas de gramática y pasajes
-  parecidos ya traducidos del mismo documento.
-- **Comprueba el resultado con código**, no con la opinión del modelo: cifras, límites, términos y
-  texto sin traducir. Si algo falla, lo reintenta una vez y, si persiste, avisa.
-- **Deja la última palabra a una persona:** fija los términos antes de traducir y sabe por qué
-  fragmentos empezar a revisar.
+- **Retrieves context for each segment** (RAG): fixed terms, grammar rules and similar passages of the
+  same document that are already translated.
+- **Checks the result with code**, not with the model's opinion: figures, units, limits, terms and
+  untranslated text. If something fails, it retries once and, if the problem persists, shows a warning.
+- **Leaves the last word to a person**, who fixes the terms before translating and knows which segments
+  to review first.
 
-**Límites:** prepara un borrador, no una traducción definitiva. No lee documentos escaneados y las
-comprobaciones no detectan todos los errores de significado.
+**Limits:** it prepares a draft, not a final translation. It does not read scanned documents, and the
+checks do not detect every error of meaning.
 
-**Tecnología:** Python, FastAPI, LangChain, Ollama, TypeScript, Hono y React.
+**Technology:** Python, FastAPI, LangChain, Ollama, TypeScript, Hono and React.
 
-## Preparación
+## Setup
 
-Necesitas [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24 y
-[Ollama](https://ollama.com/). Está probado con una tarjeta gráfica de 8 GB.
+You need [uv](https://docs.astral.sh/uv/), [Node.js](https://nodejs.org/) 24 and
+[Ollama](https://ollama.com/). It has been tested with an 8 GB graphics card.
 
-Clona el repositorio y ejecuta en su carpeta:
+Clone the repository and run in its folder:
 
 ```powershell
 ollama pull qwen3.5:9b
@@ -41,160 +41,163 @@ npm run build
 npm run setup
 ```
 
-`npm run setup` crea el archivo `.env` con la clave que comparten las dos piezas del servidor.
+`npm run setup` creates the `.env` file with the key shared by the two parts of the server.
 
-## Uso desde el navegador
+## Using it from the browser
 
 ```powershell
 npm start
 ```
 
-Abre <http://localhost:3000> y sube un documento en japonés; si está en otro idioma, se cancela y se
-avisa. Cada texto tiene su propio espacio:
+Open <http://localhost:3000> and upload a document in Japanese; if it is in another language, the
+process is cancelled with a notice. Each text has its own space:
 
-- **Traducción:** se puede descargar en Word, descargar en Excel para revisarla o imprimir.
-- **Texto original:** el texto en japonés, sin nada más.
-- **Glosario:** el vocabulario del texto con su lectura, su significado y dónde aparece.
-- **Memoria de traducción:** el original y la traducción, fragmento a fragmento. Como el glosario, se
-  muestra en páginas de 10, 20 o 50 entradas.
-- **Calidad:** por dónde empezar a revisar: fragmentos con avisos, términos sin respetar y términos
-  que parecen traducidos de varias formas. No garantiza que el resto sea correcto.
+- **Translation:** download it as Word, download it as Excel to review it, or print it.
+- **Original text:** the Japanese text and nothing else.
+- **Glossary:** the vocabulary of the text with its reading, its meaning and where it appears.
+- **Translation memory:** the original and the translation, segment by segment. Like the glossary, it
+  is shown in pages of 10, 20 or 50 entries.
+- **Quality:** where to start reviewing: segments with warnings, fixed terms that were not respected
+  and terms that seem to be translated in several ways. It does not guarantee that the rest is correct.
 
-La traducción se guarda fragmento a fragmento. Si cierras la aplicación, sigue sola al volver a
-abrirla; si falla, pulsa «Continuar».
+The translation is saved segment by segment. If you close the application, it continues by itself when
+you open it again; if it fails, press "Continue".
 
-Antes de traducir, la aplicación se detiene para que **revises los términos**: marca los que deban
-traducirse siempre igual y corrige su traducción. Se pueden fijar sustantivos y verbos, estos en su
-forma de diccionario (取り外す → «desmontar»), y solo afectan a ese texto. Para que traduzca sin parar,
-desmarca la opción al subir el archivo.
+Before translating, the application stops so that you can **review the terms**: tick the ones that must
+always be translated the same way and correct their translation. Nouns and verbs can be fixed, verbs in
+their dictionary form (取り外す → "desmontar"), and they only affect that text. To translate without
+stopping, untick the option when uploading the file.
 
-El resto del glosario y la memoria son de consulta: no influyen en ninguna traducción.
-«Borrar texto procesado» elimina todo lo guardado de ese texto, en `data/documents/<id>/`. No borra
-los archivos que hayas descargado.
+The rest of the glossary and the memory are for reference: they do not influence any translation.
+"Delete processed text" removes everything stored for that text in `data/documents/<id>/`. It does not
+delete the files you have downloaded.
 
-Para modificar la interfaz o el BFF con recarga automática, usa `npm run dev` y abre
+To modify the interface or the BFF with automatic reload, use `npm run dev` and open
 <http://localhost:5173>.
 
-La interfaz se puede ver en español o en inglés, con el botón «EN» / «ES» de la cabecera. Solo cambian
-sus textos: la traducción es siempre del japonés al español.
+The interface is available in Spanish and English, with the "EN" / "ES" button in the header. Only its
+own texts change: the translation is always from Japanese to Spanish.
 
-## Uso desde la terminal
+## Using it from the terminal
 
-**1. Traducir** un PDF con texto, Word (`.docx`), Excel (`.xlsx`) o `.txt`:
+The commands are in English, but their messages and the files they create are in Spanish.
 
-```powershell
-uv run python main.py translate documento.docx
-```
-
-Crea dos archivos en `data/output/`: una traducción limpia en Word y una hoja de revisión en Excel
-con el original, la traducción, las notas y los avisos automáticos (filas en amarillo).
-
-**2. Revisar y aprobar.** Corrige la columna «Traducción», escribe una `x` en «OK» en las filas
-correctas, guarda y ejecuta:
+**1. Translate** a PDF with text, Word (`.docx`), Excel (`.xlsx`) or `.txt` file:
 
 ```powershell
-uv run python main.py approve data/output/documento_docx_revision.xlsx
+uv run python main.py translate document.docx
 ```
 
-Lo aprobado pasa a la memoria: las frases idénticas se reutilizan y las parecidas sirven de ejemplo.
-Aprobar no actualiza el Word ya generado.
+It creates two files in `data/output/`: a clean translation in Word and a review sheet in Excel with the
+original, the translation, the notes and the automatic warnings (rows in yellow).
 
-**3. Preguntar** en español sobre el documento:
+**2. Review and approve.** Correct the "Traducción" column, write an `x` under "OK" in the rows that are
+right, save and run:
 
 ```powershell
-uv run python main.py ask documento.docx "¿Cada cuánto se cambia el aceite?"
+uv run python main.py approve data/output/document_docx_revision.xlsx
 ```
 
-## Seguridad
+What you approve goes to the memory: identical sentences are reused and similar ones serve as examples.
+Approving does not update the Word file that was already created.
 
-La aplicación no tiene usuarios ni permisos: quien llegue a ella puede leer y borrar cualquier
-texto. Solo acepta conexiones de tu equipo; no la publiques en una red ni en internet.
+**3. Ask** about the document, in Spanish:
 
-## Qué se puede ajustar
+```powershell
+uv run python main.py ask document.docx "¿Cada cuánto se cambia el aceite?"
+```
 
-| Archivo | Contenido |
+## Security
+
+The application has no users or permissions: anyone who reaches it can read and delete any text. It only
+accepts connections from your own computer; do not expose it to a network or to the internet.
+
+## What can be adjusted
+
+| File | Contents |
 |---|---|
-| `data/glossary/glossary.csv` | Tus términos, vacío al principio: `軸受,rodamiento,nota`. Obligatorios en todos los textos. Alternativas separadas con `/` |
-| `data/glossary/grammar.csv` | Patrones gramaticales y cómo traducirlos |
-| `data/glossary/readings.csv` | Lecturas corregidas, una por línea: `異音,名詞,イオン` (en katakana) |
-| `backend/core/config.py` | Modelos, tamaños y umbrales |
+| `data/glossary/glossary.csv` | Your terms, empty at first: `軸受,rodamiento,note`. Mandatory in every text. Separate alternatives with `/` |
+| `data/glossary/grammar.csv` | Grammar patterns and how to translate them |
+| `data/glossary/readings.csv` | Corrected readings, one per line: `異音,名詞,イオン` (in katakana) |
+| `backend/core/config.py` | Models, sizes and thresholds |
 
-## Arquitectura
+## Architecture
 
 ```mermaid
 flowchart LR
-    B[Navegador] --> UI["Presentación<br>frontend · React"]
-    UI -->|HTTP| BFF["Implementación<br>bff · Hono"]
-    BFF -->|clave interna| API["API interna<br>backend · FastAPI"]
+    B[Browser] --> UI["Presentation<br>frontend · React"]
+    UI -->|HTTP| BFF["Implementation<br>bff · Hono"]
+    BFF -->|internal key| API["Internal API<br>backend · FastAPI"]
     API --> O[Ollama]
     API --> D[(data/documents)]
 ```
 
-- **Presentación:** pantallas y nada más. Solo conoce el BFF.
-- **BFF** (*backend for frontend*): la única entrada desde el navegador. Decide qué direcciones
-  existen, llama a la API y prepara los datos para cada pantalla.
-- **API interna:** documentos, traducción y archivos. Rechaza lo que no venga del BFF.
+- **Presentation:** screens and nothing else. It only knows the BFF.
+- **BFF** (*backend for frontend*): the only entry from the browser. It decides which addresses exist,
+  calls the API and prepares the data for each screen.
+- **Internal API:** documents, translation and files. It refuses anything that does not come with the
+  internal key.
 
 ```
 backend/
-  app.py            crea la aplicación y conecta los servicios
-  api/              rutas HTTP, sin lógica
-    schemas         lo que recibe y devuelve la API
-    dependencies    servicios que FastAPI entrega a cada ruta
-  export_openapi    guarda la descripción de la API para generar los tipos del BFF
-  core/             configuración, modelos de datos y utilidades de texto
-  repositories/     lectura, escritura y borrado en disco
+  app.py            creates the application and connects the services
+  api/              HTTP routes, without logic
+    schemas         what the API receives and returns
+    dependencies    services that FastAPI hands to each route
+  export_openapi    saves the API description used to generate the BFF types
+  core/             configuration, data models and text utilities
+  repositories/     reading, writing and deleting on disk
   services/
-    llm             único punto de contacto con el modelo de lenguaje
-    embedding       vectores para encontrar pasajes parecidos
-    upload          valida y guarda el archivo
-    parsing         extrae el texto y lo divide en segmentos
-    vocabulary      crea el glosario de cada texto
-    term_review     términos que fijas antes de traducir
-    glossary        glosario general y reglas de gramática
-    translation     traduce con contexto
-    quality         comprobaciones automáticas
-    consistency     busca términos traducidos de varias formas
-    report          informe de calidad de un texto
-    processing      cola en segundo plano: lectura, glosario, traducción y coherencia
-    export          descargar e imprimir
-    memory          traducciones aprobadas (solo terminal)
-    question        preguntas sobre un documento (solo terminal)
+    llm             the only point of contact with the language model
+    embedding       vectors to find similar passages
+    upload          validates and stores the file
+    parsing         extracts the text and splits it into segments
+    vocabulary      creates the glossary of each text
+    term_review     terms you fix before translating
+    glossary        general glossary and grammar rules
+    translation     translates with context
+    quality         automatic checks
+    consistency     looks for terms translated in several ways
+    report          quality report of a text
+    processing      background queue: reading, glossary, translation and consistency
+    export          download and print
+    memory          approved translations (terminal only)
+    question        questions about a document (terminal only)
 bff/src/
-  routes            todas las direcciones que puede usar el navegador
-  controllers/      uno por funcionalidad: reciben la petición y llaman a la API
-  clients/          único sitio que llama a la API interna
-  views/            preparan los datos para una pantalla
-  contract          datos que comparten el BFF y la interfaz
-  security          rechaza peticiones iniciadas por otras webs
-  types/            tipos de la API, generados automáticamente
+  routes            every address the browser can use
+  controllers/      one per feature: they receive the request and call the API
+  clients/          the only place that calls the internal API
+  views/            prepare the data for a screen
+  contract          data shared by the BFF and the interface
+  security          refuses requests started by other websites
+  types/            API types, generated automatically
 frontend/src/
-  app/              componente raíz
-  content/          textos de «About Us» y del ensayo de NLP, en HTML, uno por idioma
-  i18n/             textos de la interfaz en español e inglés
-  pages/            una por pantalla: solo combina funcionalidades
-  features/         una carpeta por funcionalidad, con sus componentes y estilos
-  services/         peticiones al BFF, una por responsabilidad
-  shared/           componentes, hooks y estilos que usan varias funcionalidades
-main.py             uso desde la terminal
+  app/              root component
+  content/          texts of "About Us" and the NLP essay, in HTML, one per language
+  i18n/             interface texts in Spanish and English
+  pages/            one per screen: they only combine features
+  features/         one folder per feature, with its components and styles
+  services/         requests to the BFF, one per responsibility
+  shared/           components, hooks and styles used by several features
+main.py             use from the terminal
 ```
 
-### Por dónde empezar a leer
+### Where to start reading
 
-Sigue el recorrido de un documento, desde que se sube hasta que se muestra:
+Follow the path of a document, from the moment it is uploaded until it is shown:
 
-1. `backend/core/models.py`: los datos que usa todo el programa.
-2. `backend/api/documents.py` y `schemas.py`: lo que se puede pedir al servidor y qué responde.
-3. `backend/services/processing_service.py`: los pasos, en orden.
-4. `backend/services/translation_service.py`: la parte de RAG, qué contexto recibe el modelo.
-5. `backend/services/quality_service.py` y `report_service.py`: cómo se comprueba el resultado.
-6. `bff/src/routes.ts` y `controllers/`: qué puede pedir el navegador y cómo se responde.
-7. `bff/src/views/qualityView.ts`: un ejemplo de datos preparados para una pantalla.
-8. `frontend/src/services/` y `pages/DocumentPage.tsx`: cómo se piden y se muestran.
+1. `backend/core/models.py`: the data used by the whole program.
+2. `backend/api/documents.py` and `schemas.py`: what can be requested from the server and its answers.
+3. `backend/services/processing_service.py`: the steps, in order.
+4. `backend/services/translation_service.py`: the RAG part, which context the model receives.
+5. `backend/services/quality_service.py` and `report_service.py`: how the result is checked.
+6. `bff/src/routes.ts` and `controllers/`: what the browser can request and how it is answered.
+7. `bff/src/views/qualityView.ts`: an example of data prepared for a screen.
+8. `frontend/src/services/` and `pages/DocumentPage.tsx`: how the data is requested and shown.
 
-Por qué AS-TRA traduce así: [docs/decisions.md](docs/decisions.md).
+Why AS-TRA translates this way: [docs/decisions.md](docs/decisions.md).
 
-## Comprobaciones
+## Checks
 
 ```powershell
 uv run pytest
@@ -206,28 +209,28 @@ npm test
 npm run build
 ```
 
-`lint-imports` comprueba que cada capa de Python solo use las que tiene debajo: `api` → `services` →
-`repositories` → `core`. Las reglas están en `pyproject.toml`.
+`lint-imports` checks that each Python layer only uses the ones below it: `api` → `services` →
+`repositories` → `core`. The rules are in `pyproject.toml`.
 
-GitHub Actions ejecuta lo mismo en cada subida. Ninguna necesita Ollama, así que comprueban el
-código, no la calidad de las traducciones.
+GitHub Actions runs the same checks on every push. None of them needs Ollama, so they verify the code,
+not the quality of the translations.
 
-Por privacidad y derechos de autor, todos los textos de prueba proceden de documentos generados con IA;
-el repositorio no incluye documentos de terceros.
+For privacy and copyright reasons, all the test texts come from documents generated with AI; the
+repository includes no third-party documents.
 
-Si cambias lo que devuelve la API, actualiza los tipos:
+If you change what the API returns, update the types:
 
 ```powershell
 npm run types
 ```
 
-Más información: [brief](docs/brief.md), [decisiones de traducción](docs/decisions.md) y
-[resultados](docs/eval-notes.md).
+To try the endpoints by hand, start the application and open `http://127.0.0.1:8000/docs`. Press
+**Authorize** and paste the value of `INTERNAL_API_KEY` from `.env`. The requests act on your real
+documents, including the ones that delete.
 
-Para probar los endpoints a mano, arranca la aplicación y abre `http://127.0.0.1:8000/docs`. Pulsa
-**Authorize** y pega el valor de `INTERNAL_API_KEY` que hay en `.env`. Las peticiones actúan sobre tus
-documentos reales, también las que borran.
+More information: [brief](docs/brief.md) (in Spanish), [translation decisions](docs/decisions.md) and
+[results](docs/eval-notes.md).
 
-## Licencia
+## License
 
 [MIT](LICENSE)
