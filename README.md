@@ -148,6 +148,10 @@ uv run python main.py ask document.docx "¿Cada cuánto se cambia el aceite?"
 The application has no users or permissions: anyone who reaches it can read and delete any text. It only
 accepts connections from your own computer; do not expose it to a network or to the internet.
 
+Texts are only sent to Ollama on this computer. `backend/core/local_only.py` fixes its address and turns
+off LangSmith tracing, so `OLLAMA_HOST`, `LANGSMITH_TRACING` or a system proxy cannot send them elsewhere.
+Only `/docs` needs the internet, to load the Swagger page; it does not send any document.
+
 ## What can be adjusted
 
 | File | Contents |

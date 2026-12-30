@@ -7,6 +7,7 @@ from langchain_ollama import ChatOllama
 from pydantic import BaseModel
 
 from backend.core import config
+from backend.core.local_only import LOCAL_OLLAMA
 
 T = TypeVar("T", bound=BaseModel)
 Messages = list[BaseMessage] | list[tuple[str, str]]
@@ -24,6 +25,7 @@ class LLMService:
             reasoning=False,
             num_ctx=config.NUM_CTX,
             num_predict=config.MAX_OUTPUT_TOKENS,
+            **LOCAL_OLLAMA,
         )
 
     def text(self, messages: Messages) -> str:

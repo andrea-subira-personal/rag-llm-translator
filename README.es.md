@@ -145,6 +145,10 @@ uv run python main.py ask documento.docx "¿Cada cuánto se cambia el aceite?"
 La aplicación no tiene usuarios ni permisos: quien llegue a ella puede leer y borrar cualquier
 texto. Solo acepta conexiones de tu equipo; no la publiques en una red ni en internet.
 
+Los textos solo se envían a Ollama, en tu equipo. `backend/core/local_only.py` fija su dirección y
+desactiva el seguimiento de LangSmith: ni `OLLAMA_HOST`, ni `LANGSMITH_TRACING`, ni un proxy del sistema
+pueden desviarlos. Solo `/docs` necesita internet, para cargar la página de Swagger; no envía documentos.
+
 ## Qué se puede ajustar
 
 | Archivo | Contenido |

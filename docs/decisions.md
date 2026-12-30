@@ -93,3 +93,10 @@ How AS-TRA translates from Japanese to Spanish, and why.
   discards quotes that are not in the translation and compares the rest.
 - **Known limitations:** it measures consistency, not accuracy. A term that is always wrong is not
   detected, and some variants are mistakes of the analysis.
+
+## 013 - Local by code, not by configuration
+- **Context:** the documents are confidential. LangChain sends prompts to an external service if
+  `LANGSMITH_TRACING` is set, and follows `OLLAMA_HOST` and the system proxy.
+- **Decision:** the code fixes the address of Ollama, ignores the proxy and turns tracing off. A test
+  sets those variables and checks that the only connection attempted is to this computer.
+- **Known limitation:** using Ollama on another computer requires changing the code.

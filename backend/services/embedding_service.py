@@ -8,6 +8,7 @@ import numpy as np
 from langchain_ollama import OllamaEmbeddings
 
 from backend.core.config import CACHE_PATH, EMBEDDING_MODEL
+from backend.core.local_only import LOCAL_OLLAMA
 
 BATCH_SIZE = 64
 
@@ -15,7 +16,7 @@ BATCH_SIZE = 64
 class EmbeddingService:
     def __init__(self, cache_path: Path = CACHE_PATH) -> None:
         self.cache_path = cache_path
-        self.model = OllamaEmbeddings(model=EMBEDDING_MODEL)
+        self.model = OllamaEmbeddings(model=EMBEDDING_MODEL, **LOCAL_OLLAMA)
         self.cache: dict[str, np.ndarray] = {}
         if cache_path.exists():
             with np.load(cache_path) as data:
