@@ -13,9 +13,11 @@ interface Props {
   onStarted: () => void;
 }
 
-/** Only nouns can be fixed. The most repeated ones go first because they matter most. */
+/** Only nouns and verbs can be fixed. The most repeated ones go first because they matter most. */
 function selectTerms(glossary: VocabularyEntry[]): VocabularyEntry[] {
-  return glossary.filter((entry) => entry.is_noun).sort((a, b) => b.count - a.count);
+  return glossary
+    .filter((entry) => entry.is_noun || entry.verb_forms.length > 0)
+    .sort((a, b) => b.count - a.count);
 }
 
 function translateLabel(fixedCount: number): string {
@@ -60,7 +62,8 @@ export default function TermReview({ document, onStarted }: Props) {
       <h2>Revisa los términos antes de traducir</h2>
       <p className="muted">
         Marca los que deban traducirse siempre igual y corrige su traducción si hace falta. Conviene
-        fijar términos técnicos, no palabras corrientes. Primero aparecen los más repetidos.
+        fijar términos técnicos, no palabras corrientes. Los verbos están en su forma de
+        diccionario: escribe su traducción en infinitivo. Primero aparecen los más repetidos.
       </p>
       <div className="panel scroll">
         <table>

@@ -7,12 +7,18 @@ import TermReview from "./TermReview";
 
 vi.mock("../../services/glossaryService");
 
-function entry(term: string, meaning: string, count: number, isNoun = true): VocabularyEntry {
+function entry(
+  term: string,
+  meaning: string,
+  count: number,
+  verbForms: string[] | null = null,
+): VocabularyEntry {
   return {
     term,
     meaning,
     count,
-    is_noun: isNoun,
+    is_noun: verbForms === null,
+    verb_forms: verbForms ?? [],
     reading: "",
     locations: [],
     origin: "modelo",
@@ -32,7 +38,8 @@ const reviewDocument: ReviewDocument = {
   glossary: [
     entry("軸", "eje", 2),
     entry("軸受", "cojinete", 5),
-    entry("切る", "cortar", 9, false),
+    entry("切る", "cortar", 3, ["切っ"]),
+    entry("高い", "alto", 9, []),
   ],
 };
 
@@ -44,9 +51,9 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-it("only offers nouns, starting with the most repeated", () => {
+it("only offers nouns and verbs, starting with the most repeated", () => {
   const labels = screen.getAllByRole("checkbox").map((box) => box.getAttribute("aria-label"));
-  expect(labels).toEqual(["Fijar 軸受", "Fijar 軸"]);
+  expect(labels).toEqual(["Fijar 軸受", "Fijar 切る", "Fijar 軸"]);
 });
 
 it("fixes a corrected term and sends only the fixed ones", async () => {

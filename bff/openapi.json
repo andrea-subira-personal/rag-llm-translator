@@ -1079,6 +1079,13 @@
             "type": "boolean",
             "title": "Fixed",
             "default": false
+          },
+          "verb_forms": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Verb Forms"
           }
         },
         "type": "object",
@@ -1090,7 +1097,8 @@
           "locations",
           "is_noun",
           "origin",
-          "fixed"
+          "fixed",
+          "verb_forms"
         ],
         "title": "VocabularyEntry"
       }

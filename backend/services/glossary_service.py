@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from backend.core.models import GrammarRule, Term
+from backend.core.spanish import is_form_of
 from backend.core.text import normalize
 
 
@@ -39,10 +40,11 @@ def find_terms(
 
     Terms of the document replace the general ones. They must not match inside another
     word of its vocabulary: fixing 軸 (eje) says nothing about 軸受 (rodamiento).
+    Verbs are searched in the forms they have in the document.
     """
     replaced = {term.ja for term in document_terms}
     candidates = [(t.ja, t, False) for t in glossary if t.ja not in replaced]
-    candidates += [(t.ja, t, True) for t in document_terms]
+    candidates += [(form, t, True) for t in document_terms for form in t.forms or [t.ja]]
     candidates += [(word, None, True) for word in other_words]
 
     found = []
@@ -53,7 +55,8 @@ def find_terms(
         document_text = document_text.replace(word, "\0")
         if term:
             general_text = general_text.replace(word, "\0")
-            found.append(term)
+            if term not in found:  # a verb can appear in two forms
+                found.append(term)
     return found
 
 
@@ -66,14 +69,18 @@ def simplify(text: str) -> str:
     return "".join(c for c in text if unicodedata.category(c) != "Mn")
 
 
+def is_same_word(word: str, expected: str) -> bool:
+    return word.startswith(expected[: max(3, len(expected) - 2)]) or is_form_of(word, expected)
+
+
 def term_is_used(term: Term, translation: str) -> bool:
-    """Check that the agreed translation appears, allowing plural and gender changes.
+    """Check that the agreed translation appears, allowing plural, gender and verb forms.
 
     Alternatives are separated with "/" in the glossary.
     """
     words = re.findall(r"\w+", simplify(translation))
     for option in term.es.split("/"):
-        stems = [word[: max(3, len(word) - 2)] for word in re.findall(r"\w+", simplify(option))]
-        if all(any(word.startswith(stem) for word in words) for stem in stems):
+        expected = re.findall(r"\w+", simplify(option))
+        if all(any(is_same_word(word, e) for word in words) for e in expected):
             return True
     return False

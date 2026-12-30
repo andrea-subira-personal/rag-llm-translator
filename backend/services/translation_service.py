@@ -19,7 +19,7 @@ SYSTEM_PROMPT = """Eres un traductor profesional de japonés a español de Espa�
 Reglas:
 - Traduce ÚNICAMENTE el texto de <texto>. El resto es material de apoyo: no lo traduzcas ni lo copies.
 - Traduce todo el contenido, sin resumir, omitir ni añadir información.
-- Usa siempre la traducción indicada en <glosario>.
+- Usa siempre la traducción indicada en <glosario>. Los verbos aparecen en infinitivo: conjúgalos como pida la frase.
 - Para los términos que no estén en el glosario, usa los mismos que en <pasajes_ya_traducidos> y <texto_anterior>, sin copiar sus datos.
 - Conserva cifras, unidades, códigos y referencias tal como aparecen.
 - Conserva el separador " | " entre celdas de una tabla, con el mismo número de celdas.

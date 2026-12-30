@@ -62,8 +62,9 @@ La traducción se guarda fragmento a fragmento. Si cierras la aplicación, sigue
 abrirla; si falla, pulsa «Continuar».
 
 Antes de traducir, la aplicación se detiene para que **revises los términos**: marca los que deban
-traducirse siempre igual y corrige su traducción. Solo se pueden fijar sustantivos, y solo afectan a
-ese texto. Para que traduzca sin parar, desmarca la opción al subir el archivo.
+traducirse siempre igual y corrige su traducción. Se pueden fijar sustantivos y verbos, estos en su
+forma de diccionario (取り外す → «desmontar»), y solo afectan a ese texto. Para que traduzca sin parar,
+desmarca la opción al subir el archivo.
 
 El resto del glosario y la memoria son de consulta: no influyen en ninguna traducción.
 «Borrar texto procesado» elimina todo lo guardado de ese texto, en `data/documents/<id>/`. No borra

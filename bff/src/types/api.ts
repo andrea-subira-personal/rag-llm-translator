@@ -409,6 +409,8 @@ export interface components {
              * @default false
              */
             fixed: boolean;
+            /** Verb Forms */
+            verb_forms: string[];
         };
     };
     responses: never;

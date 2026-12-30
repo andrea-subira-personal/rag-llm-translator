@@ -18,6 +18,8 @@ class Term:
     ja: str
     es: str
     note: str = ""
+    # how it appears in the text, if it is not as in `ja`: 取り外す (desmontar) as 取り外し
+    forms: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -35,7 +37,7 @@ class Resources:
     grammar: list[GrammarRule] = field(default_factory=list)
     memory: list[dict[str, str]] = field(default_factory=list)
     document_terms: list[Term] = field(default_factory=list)  # fixed by the user for this text
-    other_words: list[str] = field(default_factory=list)  # rest of the vocabulary of the text
+    other_words: list[str] = field(default_factory=list)  # rest of the words, as in the text
 
 
 @dataclass
@@ -54,9 +56,14 @@ class VocabularyEntry:
     meaning: str
     count: int
     locations: list[str]
-    is_noun: bool = False  # only nouns can be fixed: verbs change their form in the text
+    is_noun: bool = False
     origin: Literal["modelo", "general", "usuario"] = "modelo"  # who gave the meaning
     fixed: bool = False  # the user requires this translation in the whole document
+    verb_forms: list[str] = field(default_factory=list)  # as in the text; empty: not a verb
+
+    @property
+    def can_be_fixed(self) -> bool:
+        return self.is_noun or bool(self.verb_forms)
 
 
 @dataclass

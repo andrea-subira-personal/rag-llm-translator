@@ -77,7 +77,7 @@ class ConsistencyService:
         found = defaultdict(list)
         for index, translation in enumerate(translations):
             words = self.vocabulary.find_words(translation.segment.text)
-            for word in {word for word, _, is_noun in words if is_noun}:
+            for word in {word.term for word in words if word.is_noun}:
                 found[word].append(index)
 
         repeated = [

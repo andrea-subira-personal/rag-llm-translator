@@ -40,9 +40,12 @@ How AS-TRA translates from Japanese to Spanish, and why.
   and a wrong term would be repeated in every chapter.
 - **Decision:** the translation waits until the user has reviewed the terms. Only the ones they fix
   are enforced, and they replace the general glossary in that document. This step is optional.
-- **Details:** only nouns can be fixed, because verbs change their form in the text. A fixed term does
-  not match inside a longer word of the document: fixing 軸 (shaft) does not affect 軸受 (bearing).
+- **Details:** a fixed term does not match inside a longer word of the document: fixing 軸 (shaft) does not affect 軸受 (bearing).
+- **Verbs:** shown in dictionary form (辞書形), 取り外す for 取り外してください, and with their translation in
+  the infinitive. A noun followed by する is one verb, so 点検 and 点検する can be fixed separately. The
+  check accepts any Spanish form: "comprobar" is respected in "compruebe".
 - **Known limitation:** terms cannot be changed once the translation has started.
+  Potential forms are separate verbs: 読める is not joined to 読む.
 
 ## 007 - Documents do not influence each other
 - **Context:** a term can need a different translation in another document, and reusing unreviewed
