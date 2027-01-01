@@ -193,3 +193,10 @@ input[type="text"] {
   border: 1px solid var(--line);
   border-radius: 6px;
 }
+/* Japanese has no spaces: where the browser can, lines break between phrases and not inside words */
+:is(h1, h2, h3, th, button, .drop):lang(ja) {
+  word-break: auto-phrase;
+}
+:lang(ja) {
+  line-break: strict; /* no line starts with a small kana or a long vowel mark */
+}

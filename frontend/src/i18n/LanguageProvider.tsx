@@ -1,13 +1,14 @@
 import { type ReactNode, useMemo, useState } from "react";
-import { type Language, LanguageContext } from "./language";
+import { type Language, LanguageContext, LANGUAGES } from "./language";
 
 const STORAGE_KEY = "as-tra.language";
 
 /** Keeps the chosen language in the browser. Spanish is the default. */
 export default function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setCurrent] = useState<Language>(() =>
-    localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "es",
-  );
+  const [language, setCurrent] = useState<Language>(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return LANGUAGES.find((option) => option === saved) ?? "es";
+  });
 
   const state = useMemo(
     () => ({

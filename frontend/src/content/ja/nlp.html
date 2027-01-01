@@ -1,0 +1,643 @@
+<h1>NLPにおけるApplied AI：技術日本語の翻訳ツール開発から学んだこと</h1>
+<p class="lead">
+  AS-TRAは、Applied
+  AIの実践例です。日本語マニュアルの翻訳という具体的な課題に、言語モデルを応用しました。このエッセイでは、開発を通じて得た結論をまとめます。どのような判断をしたのか、どのNLP技術が有効だったのか、そして何が課題として残っているのか、という点です。
+</p>
+<p>
+  モデルには、もともと翻訳する力がありました。難しかったのは、<strong>この</strong>マニュアルを<strong>これらの</strong>用語で訳させること、そして間違えたときにそれがわかるようにすることでした。引用する論文はそうした判断の背景を示すもので、例と誤りはこのプロジェクトで実際に得られたものです。
+</p>
+
+<nav class="toc" aria-label="エッセイの目次">
+  <a href="#/nlp/ingenieria">1. エンジニアリング</a>
+  <a href="#/nlp/problema">2. 課題</a>
+  <a href="#/nlp/segmentar">3. 分割</a>
+  <a href="#/nlp/recuperar">4. 文脈の検索</a>
+  <a href="#/nlp/terminos">5. 用語の管理</a>
+  <a href="#/nlp/verificar">6. 検証</a>
+  <a href="#/nlp/evaluar">7. 評価</a>
+  <a href="#/nlp/balance">8. 長所と短所</a>
+  <a href="#/nlp/pendiente">9. 今後の課題</a>
+  <a href="#/nlp/abierto">10. 未解決の問い</a>
+  <a href="#/nlp/referencias">参考文献</a>
+</nav>
+
+<h2 id="ingenieria">1. エンジニアリング：モデルより先に判断がある</h2>
+<p>
+  言語学の話に入る前に、AS-TRAのもう一つの側面、つまり制約のあるシステムとしての姿を見ておきましょう。設計のほとんどは、次の四つの制約で決まりました。文書を<strong>PCの外に出せない</strong>こと、グラフィックボードのメモリが<strong
+    >8 GB</strong
+  >であること、<strong>従量課金</strong>を発生させられないこと、そして比較の基準となる<strong>「正解」の翻訳が存在しない</strong>ことです。
+</p>
+
+<h3>必要とされる背景</h3>
+<p>
+  AS-TRAは、技術文書を日常的に翻訳する翻訳会社、企業、フリーランスの方を想定しています。きっかけは実体験です。私は日本語からスペイン語への技術翻訳者として、非常に難度の高い文書を扱ってきました。機械翻訳を使えば作業を速められるとわかっていても、文書は<strong>機密であり、外部サービスに送信してはならない</strong>ものでした。ウェブ翻訳やAIチャットに貼り付けると、まさにその送信が起きてしまいます。
+</p>
+
+<h3>アーキテクチャ</h3>
+<figure>
+  <ol class="steps">
+    <li><strong>インターフェース</strong> React。画面の描画だけを担当。</li>
+    <li><strong>BFF</strong> Hono。ブラウザからの唯一の入口。</li>
+    <li><strong>内部API</strong> FastAPI。文書、キュー、RAG。</li>
+    <li><strong>モデル</strong> Ollama。Qwenをローカルで実行。</li>
+  </ol>
+  <figcaption>図1. 各部分は、隣の部分とだけやり取りします。</figcaption>
+</figure>
+<ul>
+  <li>
+    <strong>モデルは交換可能な部品です。</strong
+    >言語モデルとやり取りするサービスは一つだけで、埋め込みモデルも同様です。プロバイダーを変えても、ほかの部分には影響しません。
+  </li>
+  <li>
+    <strong>レイヤー構造は自動で検査されます。</strong
+    >Pythonでは、各レイヤーは自分より下のレイヤーしか使えません。違反があれば、継続的インテグレーションが失敗します。
+  </li>
+  <li>
+    <strong>データの契約は一つだけです。</strong
+    >BFFが使うAPIの型はAPI自体から生成され、インターフェースはそれをBFFから受け取ります。
+  </li>
+</ul>
+
+<h3>文書が処理される流れ</h3>
+<p>
+  マニュアルの翻訳には数分かかるため、処理はバックグラウンドのキューに入ります。各セグメントは完了するたびに保存されるので、アプリケーションを閉じても続きから再開できます。モデルの出力は自由なテキストではなく、固定スキーマのJSONです。無効な回答は、ほかのエラーと同じように扱います。埋め込みは最初にすべて計算します。二つのモデルを同時にグラフィックメモリに載せることはできず、交互に使うと一文ごとに読み込み直すことになるからです。
+</p>
+
+<h3>RAG、ファインチューニング、その他の選択肢</h3>
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>選択肢</th>
+        <th>判断</th>
+        <th>理由</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>RAG</td>
+        <td><strong>採用</strong></td>
+        <td>用語は文書ごとに変わる。その場で修正でき、モデルに何が渡されたかも確認できる</td>
+      </tr>
+      <tr>
+        <td>ファインチューニング</td>
+        <td>現時点では見送り</td>
+        <td>
+          レビュー済みの翻訳が大量に必要だが、手元にない。用語が変わればやり直しになる。安定した文体を定着させる用途のほうが向いている
+        </td>
+      </tr>
+      <tr>
+        <td>文書全体の送信</td>
+        <td>不採用</td>
+        <td>グラフィックボードに収まるよう、コンテキストを6,144トークンに制限している</td>
+      </tr>
+      <tr>
+        <td>手順を自分で決めるエージェント</td>
+        <td>不採用</td>
+        <td>手順は常に同じ。固定のパイプラインのほうがテストもデバッグもしやすい</td>
+      </tr>
+      <tr>
+        <td>ベクトルデータベース</td>
+        <td>不採用</td>
+        <td>検索は一つの文書の中だけで行う。ベクトルはメモリに収まる</td>
+      </tr>
+      <tr>
+        <td>より大きなモデルのAPI</td>
+        <td>不採用</td>
+        <td>おそらく翻訳の質は上がるが、文書がPCの外に出てしまう</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>具体的なパラメータ</h3>
+<div class="scroll">
+  <table>
+    <tbody>
+      <tr>
+        <th>翻訳</th>
+        <td>qwen3.5:9b、4ビット量子化（6.6 GB）、temperature 0</td>
+      </tr>
+      <tr>
+        <th>埋め込み</th>
+        <td>qwen3-embedding、76億パラメータ（4.7 GB）</td>
+      </tr>
+      <tr>
+        <th>各文の文脈</th>
+        <td>直前の2文と、類似度0.55以上のパッセージを最大2件</td>
+      </tr>
+      <tr>
+        <th>検査に失敗した場合</th>
+        <td>具体的な問題を示して1回だけ再試行</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>何をどうテストするか</h3>
+<p>
+  自動テストの対象はコードで、モデルは必要ありません。変更のたびに数秒で実行できます。翻訳の質は別の問いなので、別に測定します。両者を混同すると、誤った安心感につながります。すべてのテストに合格しても、AS-TRAの翻訳が優れているとは限りません。
+</p>
+<p>
+  コードは、設計上の判断とその限界とあわせて<a
+    href="https://github.com/andrea-subira-personal/rag-llm-translator"
+    >GitHub</a
+  >で公開しています。
+</p>
+
+<h3>開発の進め方：自作の土台をAIで強化</h3>
+<p>
+  AS-TRAの原点は、長い文書を検索するために私が<strong>手作業で</strong>プログラミングしたRAGシステムです。PDFの読み取りとクリーニング、チャンク分割、埋め込み、検索、引用付きの回答、評価を備えていました。ローカルモデルとその設定、文脈の検索、判断を一つひとつ記録する習慣は、この土台から受け継いだものです。要件、システムの方向性、そして言語面の判断も私自身によるものです。つまり、日本語ではどの誤りが重大なのか、何を必ず人が決めるのか、という点です。
+</p>
+<p>
+  その土台を完全なアプリケーションにする過程で、規模は何倍にもなりました。そこで欠かせないツールとなったのが<strong
+    >Claude Code</strong
+  >です。AIが生成したコードを使ってバックエンドを拡張し、テストやより複雑な検査を作り、コードの継続的な改善を進めました。一見しただけではわからない不具合も明らかになりました。たとえば、原文が「1.5」なのに「15」を正しいと判定していた検査です。
+</p>
+<p>
+  このような進め方も、Applied
+  AIの一つです。課題をきちんと定義し、ツールを導き、確認せずに結果を受け入れないこと。それは、AS-TRAが翻訳に対して適用している原則と同じです。
+</p>
+
+<h2 id="problema">2. 課題：流暢さは忠実さではない</h2>
+<p>
+  ニューラル翻訳が飛躍したのは、モデルが文全体を一つのベクトルに圧縮するのをやめ、生成する単語ごとに原文のどの部分が関係するかを探すことを学んだときでした（<a
+    href="#/nlp/ref-bahdanau"
+    >Bahdanau et al., 2015</a
+  >）。Transformerはこの考えを突き詰め、アテンション機構だけに基づくアーキテクチャを実現しました（<a
+    href="#/nlp/ref-vaswani"
+    >Vaswani et al., 2017</a
+  >）。
+</p>
+<p>
+  汎用の言語モデルも、この能力を受け継いでいます。GPTモデルを幅広く評価した研究では、言語資源の豊富な言語では非常に競争力のある品質が、資源の少ない言語では限られた品質が報告されました（<a
+    href="#/nlp/ref-hendy"
+    >Hendy et al., 2023</a
+  >）。しかし、流暢な文章の生成には、原文に根拠のない内容を作り出すという既知のリスクがあります（<a
+    href="#/nlp/ref-ji"
+    >Ji et al., 2023</a
+  >）。技術マニュアルでは、それは文体の問題では済みません。
+</p>
+<p>次の誤りは、AS-TRAのテスト中に実際に発生したものです。</p>
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>原文</th>
+        <th>モデルの出力</th>
+        <th>問題点</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>80°C以上</td>
+        <td><span lang="es">«supera los 80 °C»</span>（80°Cを超える）</td>
+        <td>「以上」は80°Cちょうどを含む</td>
+      </tr>
+      <tr>
+        <td>運転を開始する前に</td>
+        <td><span lang="es">«antes de iniciar la conducción»</span>（車の運転を始める前に）</td>
+        <td>実際はコンプレッサーの始動の話だった</td>
+      </tr>
+      <tr>
+        <td>軸受の軸を交換する</td>
+        <td><span lang="es">«cambiar el rodamiento del eje»</span>（軸の軸受を交換する）</td>
+        <td>用語は正しいが、関係が逆になっている</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  三つとも自然な文に見えます。日本語を知らない読み手には、疑う理由がありません。だからこそ、生成の前後を検査可能なステップで囲むアーキテクチャにしました。
+</p>
+
+<figure>
+  <ol class="steps">
+    <li><strong>分割</strong> 文と形態素</li>
+    <li><strong>検索</strong> 用語、規則、パッセージ</li>
+    <li><strong>生成</strong> ローカルモデル</li>
+    <li><strong>検証</strong> コードと1回の再試行</li>
+  </ol>
+  <figcaption>図2. 各文がたどる流れ。検証に失敗すると、もう一度モデルで訳し直します。</figcaption>
+</figure>
+
+<h2 id="segmentar">3. スペースのない言語を分割する</h2>
+<p>日本語では、単語を分けて書きません。これは、混同すべきでない二つのレベルに影響します。</p>
+<p>
+  <strong>モデル</strong
+  >はサブワードを扱います。SentencePieceは、事前の単語分割なしに、未分割の文から直接サブワードを学習できることを示しました。その検証は、まさに英日翻訳で行われています（<a
+    href="#/nlp/ref-kudo"
+    >Kudo and Richardson, 2018</a
+  >）。生成には、これで十分です。
+</p>
+<p>
+  <strong>用語集</strong
+  >には、読みのある、辞書形の本当の単語が必要です。サブワードでは役に立たず、モデルに尋ねてもうまくいきませんでした。「軸受」（じくうけ）を「じくじゅ」とするなど、読みを作り出してしまったのです。AS-TRAでは、単語の処理に形態素解析器を使い、モデルには意味だけを任せています。
+</p>
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>本文での形</th>
+        <th>用語集での形</th>
+        <th>読み</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>取り外してください</td>
+        <td>取り外す</td>
+        <td>とりはずす</td>
+      </tr>
+      <tr>
+        <td>点検し</td>
+        <td>点検する</td>
+        <td>てんけんする</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  <strong>長所：</strong
+  >結果に再現性があり、辞書形で得られます。<strong>短所：</strong>解析器は自身の辞書に依存するため、まれな専門複合語では失敗します。また、「読める」と「読む」のような形を一つにまとめません。
+</p>
+
+<h2 id="recuperar">4. 学習なしで文脈を検索する</h2>
+<p>
+  検索拡張生成（RAG）は、モデルがパラメータに保持している知識と、参照できる外部メモリを組み合わせる手法です（<a
+    href="#/nlp/ref-lewis"
+    >Lewis et al., 2020</a
+  >）。ここでは目的が異なります。翻訳する文章はすでにわかっているので、質問への答えを探すわけではありません。探すのは<strong>翻訳の助けになるもの</strong>です。
+</p>
+<p>
+  この考え方には、翻訳分野での先例があります。生成中に類似の例を参照することで、追加の学習なしにニューラル翻訳システムが改善しました（<a
+    href="#/nlp/ref-khandelwal"
+    >Khandelwal et al., 2021</a
+  >）。また言語モデルは、リクエスト自体に含まれる対訳文や分野の用語に適応できます（<a
+    href="#/nlp/ref-moslem"
+    >Moslem et al., 2023</a
+  >）。AS-TRAは、この二つ目の方法を採用しています。
+</p>
+<pre lang="es"><code>&lt;glosario&gt;
+軸受 → rodamiento
+&lt;/glosario&gt;
+
+&lt;gramatica&gt;
+以上: incluye la cifra: «X o más», «como mínimo»
+&lt;/gramatica&gt;
+
+&lt;texto&gt;
+軸受の温度が80°C以上になった場合は、運転を停止してください。
+&lt;/texto&gt;</code></pre>
+<p class="caption">
+  一つの文についてモデルが受け取る内容を簡略化した例。指示は翻訳先の言語であるスペイン語で書かれています。文法規則は、「以上」がその数値自体を含むことを伝えています。
+</p>
+<p>何をもって「似ている」とするかは対象によって異なるため、検索方法も使い分けます。</p>
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>検索対象</th>
+        <th>方法</th>
+        <th>理由</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>用語</td>
+        <td>完全一致</td>
+        <td>用語は「ある」か「ない」かのどちらか。「似ている」では誤りになる</td>
+      </tr>
+      <tr>
+        <td>文法</td>
+        <td>正規表現</td>
+        <td>「以上」のような決まったパターンだから</td>
+      </tr>
+      <tr>
+        <td>パッセージ</td>
+        <td>ベクトル（埋め込み）</td>
+        <td>二つの文が、別の言葉で同じことを述べている場合がある</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  文脈は多ければよいというものではありません。不適切な例は翻訳を悪化させます。意味的な類似度は例の有用性と関連していますが、それだけに頼れるほどではありません（<a
+    href="#/nlp/ref-zhang"
+    >Zhang et al., 2023</a
+  >）。さらにモデルは、長いコンテキストの中ほどにある情報をうまく活用できません（<a
+    href="#/nlp/ref-liu"
+    >Liu et al., 2024</a
+  >）。そのため、直前の2文のほかに渡すのは、しきい値を超えた類似パッセージを最大2件までとし、警告が出たものは除外します。
+</p>
+<p>
+  <strong>長所：</strong
+  >学習が不要で、モデルが何を受け取ったかを確認できます。<strong>短所：</strong>用語の最初の訳が悪く、しかも警告が出なければ、パッセージを通じてその訳が広まります。一貫性は、誤りを繰り返す原因にもなるのです。
+</p>
+
+<h2 id="terminos">5. 用語を管理する</h2>
+<p>
+  用語を守らせる方法は、少なくとも三つあります。一つ目の制約付きデコーディングは、指定した単語をモデルに必ず書かせますが、コストが増え、現実的な条件では不安定になることがあります。二つ目は、受け取った用語を使うようにモデルを学習させる方法で、<a
+    href="#/nlp/ref-dinu"
+    >Dinu et al. (2019)</a
+  >の実験ではより効果的でした。三つ目がAS-TRAの方法で、<strong>プロンプトで指示し、結果を検査する</strong>というものです。
+</p>
+<p>
+  これは最も軽量な選択肢であると同時に、最も保証の弱い選択肢でもあります。モデルが指示を無視する可能性があるからです。検査はその弱点を一部補いますが、スペイン語の動詞は活用するため、別の難しさが生じます。固定した用語が<span
+    lang="es"
+    >«comprobar»</span
+  >（確認する）なら、<span lang="es">«compruebe»</span
+  >（確認してください）も正しいと認めなければなりません。AS-TRAは許容範囲の広い規則でこれに対処しています。正しい文をモデルに崩させるくらいなら、似た動詞を見逃すほうを選びます。
+</p>
+
+<h2 id="verificar">6. モデル以外のもので検証する</h2>
+<p>
+  モデル自身に「この答えは正しいか」と尋ねるのは、魅力的な解決策に見えます。しかし、研究結果は慎重さを求めています。推論タスクでは、モデルは外部の情報なしに自分の誤りを修正することが難しく、かえって悪化する場合もあります（<a
+    href="#/nlp/ref-huang"
+    >Huang et al., 2024</a
+  >）。翻訳は推論と同じではないため、この結果をそのまま当てはめることはできません。それでも、誤りを知らせる信号は<strong>外から</strong>来るべきだという設計の指針が見えてきます。
+</p>
+<p>
+  数値は最も確認しやすそうに見えますが、そうではありません。「1.500」は、日本語の文書では1.5ですが、スペイン語の文書では1500です。そのためコードでは、個々の数字ではなく、数量全体を比較します。
+</p>
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>原文</th>
+        <th>誤訳</th>
+        <th>検査する点</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1.5 MPa</td>
+        <td lang="es">15 MPa</td>
+        <td>値</td>
+      </tr>
+      <tr>
+        <td>1.5 MPa</td>
+        <td lang="es">1,5 kPa</td>
+        <td>単位</td>
+      </tr>
+      <tr>
+        <td>80°C以下</td>
+        <td><span lang="es">más de 80 °C</span>（80°Cを超える）</td>
+        <td>範囲の方向</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<pre><code>def _spanish_value(figure: str) -&gt; Decimal | str:
+    """1.500 is one thousand five hundred, 1,500 is one and a half, and both 1,5 and 1.5 are valid."""
+    if re.fullmatch(r"[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?", figure):
+        return Decimal(figure.replace(".", "").replace(",", "."))
+    if re.fullmatch(r"[1-9]\d{0,2}(?:,\d{3})+\.\d+|[1-9]\d{0,2}(?:,\d{3}){2,}", figure):
+        return Decimal(figure.replace(",", ""))  # English style, but it has only one reading
+    if re.fullmatch(r"\d+(?:[.,]\d+)?", figure):
+        return Decimal(figure.replace(",", "."))
+    return figure</code></pre>
+<p class="caption">
+  <code>quantities.py</code
+  >の一部。訳文の数値をどう読み取るかを示しています。最初のバージョンではピリオドとコンマを取り除いていたため、1.5の代わりに15と書かれていても正しいと判定していました。
+</p>
+<p>
+  検査に失敗すると、モデルは具体的な問題を受け取り、1回だけ再試行します。それでも解決しなければ、その文を警告付きで表示します。それ以上は繰り返しません。続けても時間がかかるだけで、改善する保証はないからです。
+</p>
+<p>
+  <strong>長所：</strong
+  >速く、説明可能で、モデルの意見に左右されません。<strong>短所：</strong>誰かが検査しようと思いついたことしか検出できません。「軸受の軸を交換する」の例では、数値も用語も正しいのに、意味が間違っています。
+</p>
+
+<h2 id="evaluar">7. 自分をごまかさずに評価する</h2>
+<p>
+  COMETのような学習型の評価指標は、原文、訳文、人による参照訳を比較するもので、従来の指標より人の判断に近い結果を出します（<a
+    href="#/nlp/ref-rei"
+    >Rei et al., 2020</a
+  >）。しかし、自分のマニュアルをアップロードする人の手元に、参照訳はありません。別のモデルを審査役に使うこともできますが、長い回答や自分自身の回答を好むといった偏りが入ります（<a
+    href="#/nlp/ref-zheng"
+    >Zheng et al., 2023</a
+  >）。
+</p>
+<p>
+  AS-TRAが測定するのは、もっと控えめなこと、つまり用語と数値が守られているかどうかです。以下は、三つの架空の文書から取った22文による内部テストの結果です。
+</p>
+<figure>
+  <div class="bars">
+    <p>守られた用語</p>
+    <div class="bar" style="--value: 70.3%"><span>用語集・文法なし</span><b>37件中26件</b></div>
+    <div class="bar with" style="--value: 100%"><span>用語集・文法あり</span><b>37件中37件</b></div>
+    <p>数値と範囲が正しい文</p>
+    <div class="bar" style="--value: 90.9%"><span>用語集・文法なし</span><b>22文中20文</b></div>
+    <div class="bar with" style="--value: 100%"><span>用語集・文法あり</span><b>22文中22文</b></div>
+  </div>
+  <figcaption>図3. qwen3.5:9bによる内部テスト（1回のみ実行）。</figcaption>
+</figure>
+<p class="callout">
+  <strong>このグラフの誤った読み方。</strong
+  >文書、用語集、検査は一緒に作成し、結果を見たあとで調整しています。このグラフが示すのは各部分が機能することであって、AS-TRAが実際の文書をうまく翻訳できることではありません。そう主張するには、新しい文書と人によるレビューが必要です。また、このテストは現在の数値検査を導入する前のものです。
+</p>
+
+<h3>テスト用の文書について</h3>
+<p>
+  プライバシーを守り、著作権の問題を避けるため、このプロジェクトの試験、テスト、例で使用した文書は、すべて<strong>AIで生成したもの</strong>です。人間の著者はおらず、どの企業のものでもありません。リポジトリにも第三者の文書は含まれていません。
+</p>
+<p>
+  これには代償もあります。生成された文章は、たいてい本物のマニュアルよりも整っていて規則的です。実際の文書での品質が実証されたとは言えない理由が、ここにもあります。
+</p>
+
+<h2 id="balance">8. 長所と短所</h2>
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>技術</th>
+        <th>得られるもの</th>
+        <th>代償</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>ローカルモデル</td>
+        <td>文書がPCの外に出ない</td>
+        <td>グラフィックボードに制約され、モデルが小さくなる</td>
+      </tr>
+      <tr>
+        <td>形態素解析</td>
+        <td>再現性のある単語と読み</td>
+        <td>知らない単語では失敗する</td>
+      </tr>
+      <tr>
+        <td>検索</td>
+        <td>学習なしで得られる一貫性</td>
+        <td>以前の誤りを繰り返すことがある</td>
+      </tr>
+      <tr>
+        <td>プロンプト内の用語</td>
+        <td>いつでも変更できる</td>
+        <td>モデルが無視することがある</td>
+      </tr>
+      <tr>
+        <td>コードによる検査</td>
+        <td>明確で低コストな警告</td>
+        <td>意味は理解しない</td>
+      </tr>
+      <tr>
+        <td>人によるレビュー</td>
+        <td>ほかの何にも検出できないものを検出する</td>
+        <td>時間と日本語の知識が必要</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  どれも単独では不十分です。その価値は、<strong>それぞれ違う形で失敗する</strong>ことにあります。一つが見逃したものを、別の一つが指摘できるかもしれません。
+</p>
+
+<h2 id="pendiente">9. 今後の課題</h2>
+<p>
+  これらは答えのない問いではなく、これから取り組む作業です。何が足りず、それがどんな結果につながるかはわかっています。
+</p>
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>足りないもの</th>
+        <th>現時点で起こりうること</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>同じ単位の数値の入れ替わり</td>
+        <td>「10～20 mm」が「20～10 mm」になっても警告が出ない</td>
+      </tr>
+      <tr>
+        <td>別の部品に結び付いた数値</td>
+        <td>あるボルトの締付トルクが、別のボルトのものになることがある</td>
+      </tr>
+      <tr>
+        <td>消えてしまう範囲</td>
+        <td>「80°C以上」を「80°C」と訳しても警告が出ない。検出できるのは逆方向の範囲だけ</td>
+      </tr>
+      <tr>
+        <td>符号</td>
+        <td>「−10°C」が「10°C」になっても気付かない</td>
+      </tr>
+      <tr>
+        <td>複合単位やまれな単位</td>
+        <td>「mm/s」では、数値は検査されるが単位は検査されない</td>
+      </tr>
+      <tr>
+        <td>文字で書かれた数</td>
+        <td>一般的な場合は10まで認識する。それ以外では誤った警告が出ることがある</td>
+      </tr>
+      <tr>
+        <td>解析器が知らない複合語</td>
+        <td>「締結技術」が「締」と「結技術」に誤って分割される</td>
+      </tr>
+      <tr>
+        <td>実際の文書による評価</td>
+        <td>
+          各技術が単独でどれだけ貢献しているのか、ほかの翻訳ツールと比べてどうなのかがわからない
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>
+  最も重要なのは最後の項目です。それがなければ、ほかの課題の優先順位は、実際の害の大きさではなく直感で決めることになります。
+</p>
+
+<h2 id="abierto">10. 未解決の問い</h2>
+<ul>
+  <li>
+    <strong>用語どうしの関係。</strong
+    >「軸受の軸」が「軸の軸受」に変わってしまったことを、別のモデルに頼らずに検出できるでしょうか。
+  </li>
+  <li>
+    <strong>役に立つ疑い。</strong
+    >モデルに自分の推測を指摘するよう求めたところ、テスト用に用意した三つの曖昧な箇所のうち二つを見落としました。疑うべきときに疑わせるには、どうすればよいのでしょうか。
+  </li>
+  <li>
+    <strong>長い文書での一貫性。</strong
+    >同じくAIで生成した42セグメントのPDFでは、パッセージを訳文とともに検索した場合、二つの用語で一貫性が高まり、ほかの四つでは変化がありませんでした。一冊の本ならどうなるでしょうか。
+  </li>
+</ul>
+<p>
+  このプロジェクトを終えての結論は、技術そのものほど華やかではありません。自然言語の分野では、AIエンジニアリングの大部分は、<strong>何をモデルに任せるべきでないか</strong>を決めることなのです。
+</p>
+
+<h2 id="referencias">参考文献</h2>
+<ul class="references">
+  <li id="ref-bahdanau">
+    Bahdanau, D., Cho, K. and Bengio, Y. (2015).
+    <cite lang="en">Neural Machine Translation by Jointly Learning to Align and Translate</cite>.
+    ICLR 2015. <a href="https://arxiv.org/abs/1409.0473">arXiv:1409.0473</a>
+  </li>
+  <li id="ref-dinu">
+    Dinu, G., Mathur, P., Federico, M. and Al-Onaizan, Y. (2019).
+    <cite lang="en">Training Neural Machine Translation To Apply Terminology Constraints</cite>. ACL
+    2019. <a href="https://arxiv.org/abs/1906.01105">arXiv:1906.01105</a>
+  </li>
+  <li id="ref-hendy">
+    Hendy, A. et al. (2023).
+    <cite lang="en">How Good Are GPT Models at Machine Translation? A Comprehensive Evaluation</cite
+    >. <a href="https://arxiv.org/abs/2302.09210">arXiv:2302.09210</a>
+  </li>
+  <li id="ref-huang">
+    Huang, J. et al. (2024).
+    <cite lang="en">Large Language Models Cannot Self-Correct Reasoning Yet</cite>. ICLR 2024.
+    <a href="https://arxiv.org/abs/2310.01798">arXiv:2310.01798</a>
+  </li>
+  <li id="ref-ji">
+    Ji, Z. et al. (2023).
+    <cite lang="en">Survey of Hallucination in Natural Language Generation</cite>. ACM Computing
+    Surveys. <a href="https://arxiv.org/abs/2202.03629">arXiv:2202.03629</a>
+  </li>
+  <li id="ref-khandelwal">
+    Khandelwal, U., Fan, A., Jurafsky, D., Zettlemoyer, L. and Lewis, M. (2021).
+    <cite lang="en">Nearest Neighbor Machine Translation</cite>. ICLR 2021.
+    <a href="https://arxiv.org/abs/2010.00710">arXiv:2010.00710</a>
+  </li>
+  <li id="ref-kudo">
+    Kudo, T. and Richardson, J. (2018).
+    <cite lang="en"
+      >SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural
+      Text Processing</cite
+    >. EMNLP 2018. <a href="https://arxiv.org/abs/1808.06226">arXiv:1808.06226</a>
+  </li>
+  <li id="ref-lewis">
+    Lewis, P. et al. (2020).
+    <cite lang="en">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</cite>. NeurIPS
+    2020. <a href="https://arxiv.org/abs/2005.11401">arXiv:2005.11401</a>
+  </li>
+  <li id="ref-liu">
+    Liu, N. F. et al. (2024).
+    <cite lang="en">Lost in the Middle: How Language Models Use Long Contexts</cite>. TACL.
+    <a href="https://arxiv.org/abs/2307.03172">arXiv:2307.03172</a>
+  </li>
+  <li id="ref-moslem">
+    Moslem, Y., Haque, R., Kelleher, J. D. and Way, A. (2023).
+    <cite lang="en">Adaptive Machine Translation with Large Language Models</cite>. EAMT 2023.
+    <a href="https://arxiv.org/abs/2301.13294">arXiv:2301.13294</a>
+  </li>
+  <li id="ref-rei">
+    Rei, R., Stewart, C., Farinha, A. C. and Lavie, A. (2020).
+    <cite lang="en">COMET: A Neural Framework for MT Evaluation</cite>. EMNLP 2020.
+    <a href="https://arxiv.org/abs/2009.09025">arXiv:2009.09025</a>
+  </li>
+  <li id="ref-vaswani">
+    Vaswani, A. et al. (2017). <cite lang="en">Attention Is All You Need</cite>.
+    <a href="https://arxiv.org/abs/1706.03762">arXiv:1706.03762</a>
+  </li>
+  <li id="ref-zhang">
+    Zhang, B., Haddow, B. and Birch, A. (2023).
+    <cite lang="en">Prompting Large Language Model for Machine Translation: A Case Study</cite>.
+    <a href="https://arxiv.org/abs/2301.07069">arXiv:2301.07069</a>
+  </li>
+  <li id="ref-zheng">
+    Zheng, L. et al. (2023).
+    <cite lang="en">Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</cite>. NeurIPS 2023
+    Datasets and Benchmarks. <a href="https://arxiv.org/abs/2306.05685">arXiv:2306.05685</a>
+  </li>
+</ul>

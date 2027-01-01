@@ -111,8 +111,8 @@ delete the files you have downloaded.
 To modify the interface or the BFF with automatic reload, use `npm run dev` and open
 <http://localhost:5173>.
 
-The interface is available in Spanish and English, with the "EN" / "ES" button in the header. Only its
-own texts change: the translation is always from Japanese to Spanish.
+The interface is available in Spanish, English and Japanese, with the "ES", "EN" and "JA" buttons in
+the header. Only its own texts change: the translation is always from Japanese to Spanish.
 
 ## Using it from the terminal
 
@@ -214,7 +214,7 @@ bff/src/
 frontend/src/
   app/              root component
   content/          texts of "About Us" and the NLP essay, in HTML, one per language
-  i18n/             interface texts in Spanish and English
+  i18n/             interface texts in Spanish, English and Japanese
   pages/            one per screen: they only combine features
   features/         one folder per feature, with its components and styles
   services/         requests to the BFF, one per responsibility

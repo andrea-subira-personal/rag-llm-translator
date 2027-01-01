@@ -87,3 +87,24 @@ it("changes every text to English, and remembers it", () => {
   fireEvent.click(screen.getByRole("button", { name: "Ver en español" }));
   expect(document.documentElement.lang).toBe("es");
 });
+
+it("changes every text to Japanese, and remembers it", () => {
+  open("#/nlp");
+  fireEvent.click(screen.getByRole("button", { name: "日本語で表示" }));
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("技術日本語");
+  expect(screen.getByRole("button", { name: "ダークテーマ" })).toBeTruthy();
+  expect(document.documentElement.lang).toBe("ja");
+
+  cleanup();
+  open("#/");
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(/^技術文書/);
+});
+
+it("has a button for each of the other languages", () => {
+  open("#/about");
+  const codes = () =>
+    [...document.querySelectorAll(".round-buttons [lang]")].map((button) => button.textContent);
+  expect(codes()).toEqual(["EN", "JA"]);
+  fireEvent.click(screen.getByRole("button", { name: "日本語で表示" }));
+  expect(codes()).toEqual(["ES", "EN"]);
+});

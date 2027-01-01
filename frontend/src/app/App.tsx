@@ -3,6 +3,8 @@ import aboutEn from "../content/en/about.html?raw";
 import nlpEn from "../content/en/nlp.html?raw";
 import aboutEs from "../content/es/about.html?raw";
 import nlpEs from "../content/es/nlp.html?raw";
+import aboutJa from "../content/ja/about.html?raw";
+import nlpJa from "../content/ja/nlp.html?raw";
 import { useLanguage, useTexts } from "../i18n/language";
 import LanguageProvider from "../i18n/LanguageProvider";
 import ContentPage from "../pages/ContentPage";
@@ -17,6 +19,7 @@ import "./site.css";
 const CONTENT = {
   es: { about: aboutEs, nlp: nlpEs },
   en: { about: aboutEn, nlp: nlpEn },
+  ja: { about: aboutJa, nlp: nlpJa },
 };
 
 /** The keys create a new page each time, instead of reusing the state of the previous one. */

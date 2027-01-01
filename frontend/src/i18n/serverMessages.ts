@@ -1,10 +1,12 @@
+import { SERVER_MESSAGES_JA } from "./serverMessagesJa";
+
 /**
  * The server writes its messages in Spanish, and keeps some of them with each document. They are
  * translated here, when they are shown. "{}" is a part that changes and stays as it is.
  *
  * A message that is not in the list is shown in Spanish: the doubts of the model, for example.
  */
-export const SERVER_MESSAGES: Record<string, string> = {
+export const SERVER_MESSAGES = {
   // Checks of each translation
   "Traducción vacía": "Empty translation",
   "Queda texto en japonés": "Some text is still in Japanese",
@@ -61,23 +63,31 @@ export const SERVER_MESSAGES: Record<string, string> = {
   "El servidor no responde correctamente.": "The server is not responding correctly.",
 };
 
+export type ServerMessage = keyof typeof SERVER_MESSAGES;
+
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const PATTERNS = Object.entries(SERVER_MESSAGES).map(([spanish, english]) => ({
-  pattern: new RegExp(`^${spanish.split("{}").map(escape).join("(.+?)")}$`, "s"),
-  english,
-}));
+/** A function that translates the messages of a list, and leaves the others as they are. */
+function translator(messages: Record<ServerMessage, string>) {
+  const patterns = Object.entries(messages).map(([spanish, translation]) => ({
+    pattern: new RegExp(`^${spanish.split("{}").map(escape).join("(.+?)")}$`, "s"),
+    translation,
+  }));
 
-export function messageInEnglish(message: string): string {
-  for (const { pattern, english } of PATTERNS) {
-    const match = pattern.exec(message);
-    if (match) {
-      let part = 1;
-      return english.replaceAll("{}", () => match[part++] ?? "");
+  return (message: string): string => {
+    for (const { pattern, translation } of patterns) {
+      const match = pattern.exec(message);
+      if (match) {
+        let part = 1;
+        return translation.replaceAll("{}", () => match[part++] ?? "");
+      }
     }
-  }
-  return message;
+    return message;
+  };
 }
+
+export const messageInEnglish = translator(SERVER_MESSAGES);
+export const messageInJapanese = translator(SERVER_MESSAGES_JA);
 
 /** "tabla 1, fila 2" or "párr. 3, párr. 5 y 2 más". The name of an Excel sheet does not change. */
 export function locationInEnglish(location: string): string {
@@ -87,4 +97,13 @@ export function locationInEnglish(location: string): string {
     .replace(/párr\. (\d+)/g, "para. $1")
     .replace(/línea (\d+)/g, "line $1")
     .replace(/ y (\d+) más$/, " and $1 more");
+}
+
+export function locationInJapanese(location: string): string {
+  return location
+    .replace(/\btabla (\d+), fila (\d+)/g, "表$1の$2行目")
+    .replace(/, fila (\d+)/g, ", $1行目")
+    .replace(/párr\. (\d+)/g, "段落$1")
+    .replace(/línea (\d+)/g, "$1行目")
+    .replace(/ y (\d+) más$/, " ほか$1件");
 }

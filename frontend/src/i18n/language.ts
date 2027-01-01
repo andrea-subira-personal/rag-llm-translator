@@ -1,10 +1,14 @@
 import { createContext, useContext } from "react";
 import { en } from "./en";
 import { es } from "./es";
+import { ja } from "./ja";
 
-export type Language = "es" | "en";
+const TEXTS = { es, en, ja };
 
-const TEXTS = { es, en };
+export type Language = keyof typeof TEXTS;
+
+/** In the order of their buttons. */
+export const LANGUAGES: Language[] = ["es", "en", "ja"];
 
 interface LanguageState {
   language: Language;

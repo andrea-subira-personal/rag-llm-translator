@@ -110,8 +110,8 @@ los archivos que hayas descargado.
 Para modificar la interfaz o el BFF con recarga automática, usa `npm run dev` y abre
 <http://localhost:5173>.
 
-La interfaz se puede ver en español o en inglés, con el botón «EN» / «ES» de la cabecera. Solo cambian
-sus textos: la traducción es siempre del japonés al español.
+La interfaz se puede ver en español, inglés o japonés, con los botones «ES», «EN» y «JA» de la
+cabecera. Solo cambian sus textos: la traducción es siempre del japonés al español.
 
 ## Uso desde la terminal
 
@@ -210,7 +210,7 @@ bff/src/
 frontend/src/
   app/              componente raíz
   content/          textos de «About Us» y del ensayo de NLP, en HTML, uno por idioma
-  i18n/             textos de la interfaz en español e inglés
+  i18n/             textos de la interfaz en español, inglés y japonés
   pages/            una por pantalla: solo combina funcionalidades
   features/         una carpeta por funcionalidad, con sus componentes y estilos
   services/         peticiones al BFF, una por responsabilidad
