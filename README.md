@@ -1,6 +1,6 @@
 # AS-TRA
 
-[Español](README.es.md)
+[Español](README.es.md) · [日本語](README.ja.md)
 
 **A local Japanese → Spanish translator** for technical and work documents. It uses a language model
 that runs on your own computer: no document ever leaves it.

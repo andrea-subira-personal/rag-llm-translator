@@ -1,6 +1,6 @@
 # AS-TRA
 
-[English](README.md)
+[English](README.md) · [日本語](README.ja.md)
 
 **Traductor local de japonés a español** para documentos técnicos y laborales. Usa un modelo de
 lenguaje que funciona en tu propio equipo: ningún documento sale de él.
